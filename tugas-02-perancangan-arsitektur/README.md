@@ -165,7 +165,7 @@ Pelanggan sudah mendapat konfirmasi di langkah 8. Langkah 9 dan seterusnya berja
 5. **Solusi Tugas 1 punya tempat yang jelas.** Timeout dan circuit breaker dipasang di API Gateway dan di panggilan sinkron Pesanan → Pembayaran. Retry dengan backoff dan idempotency key dipakai di Service Pembayaran. Proses yang tidak perlu ditunggu dipindah ke jalur asinkron.
 ---
  
-## Trade-off
+## 5. Trade-off
  
 Arsitektur ini tidak gratis. Kekurangan dan kompleksitas baru yang muncul:
  
@@ -178,3 +178,7 @@ Arsitektur ini tidak gratis. Kekurangan dan kompleksitas baru yang muncul:
 | **Panggilan sinkron masih ada** | Pesanan → Pembayaran tetap sinkron, jadi jika Pembayaran lambat, pembuatan pesanan ikut lambat. | Timeout dan circuit breaker; Pembayaran diberi beberapa instance. |
 | **Biaya dan beban operasional naik** | Ada lebih banyak server, database, broker, dan gateway yang harus di-deploy, dipantau, dan dibayar. Tim butuh kemampuan DevOps yang lebih tinggi. | Pemisahan dilakukan bertahap, dimulai dari modul yang paling sering bermasalah (Pembayaran dan Kurir). |
 | **API Gateway juga bisa menjadi bottleneck** | Semua request lewat gateway. | Gateway dijalankan beberapa instance di belakang load balancer. |
+
+## 6. Kesimpulan
+
+ Masalah utama FoodGo pada Tugas 1 adalah tight coupling pada aplikasi monolitik, di mana semua modul (pesanan, pembayaran, notifikasi kurir, dan katalog resto) dideploy bersama sehingga satu pembaruan atau satu crash dapat menyebabkan downtime total, dan untuk mengatasinya kelompok kami memilih kombinasi SOA dan Publish-Subscribe: SOA dipakai untuk service inti (Pesanan, Pembayaran, dan Katalog Resto) yang masing-masing memiliki database sendiri dan berkomunikasi secara sinkron karena langkah seperti cek menu dan pembayaran membutuhkan jawaban langsung, sedangkan Publish-Subscribe dipakai untuk kejadian setelah pesanan dibayar (notifikasi resto, penugasan kurir, dan notifikasi pelanggan) yang berjalan secara asinkron lewat message broker, sehingga pelanggan sudah mendapat konfirmasi pesanan tanpa menunggu resto atau kurir dan tim kurir maupun tim resto dapat melakukan deploy tanpa mengganggu alur pemesanan. Dari sisi coupling, kombinasi ini memberikan deploy per service, pengirim event yang tidak perlu mengenal penerimanya, kegagalan yang tidak menjalar ke modul lain, skalabilitas per service, serta penempatan solusi Tugas 1 (timeout, circuit breaker, retry, dan idempotency key) yang lebih jelas, namun tetap membawa trade-off berupa debugging yang lebih sulit, data yang tidak langsung konsisten, broker sebagai titik kegagalan baru, event yang dapat terkirim lebih dari sekali, panggilan sinkron dari Service Pesanan ke Service Pembayaran yang masih rawan, serta biaya dan beban operasional yang meningkat, yang dapat dikurangi dengan correlation ID dan logging terpusat, cluster broker dengan penyimpanan persisten, subscriber yang idempoten, timeout dan circuit breaker, serta penerapan bertahap mulai dari modul yang paling sering bermasalah (Pembayaran dan Kurir). Dengan demikian, kombinasi SOA dan Publish-Subscribe merupakan pilihan yang paling sesuai untuk FoodGo karena manfaat berupa keandalan, fleksibilitas deploy, dan skalabilitas lebih besar daripada kompleksitas tambahan, selama risiko operasionalnya dikelola dengan baik.
