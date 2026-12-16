@@ -32,31 +32,7 @@ class Node:
         with self.lock_log:
             print(f"[{datetime.now().strftime('%H:%M:%S.%f')[:-3]}] [Node {self.id}] {pesan}", flush=True)
 
-    # ---------- infrastruktur jaringan ----------
-    def kirim(self, peer_id, tipe):
-        """Kirim pesan ke peer, kembalikan balasannya (dict) atau None jika peer mati/tidak membalas."""
-        try:
-            with socket.create_connection((HOST, self.peers[peer_id]), timeout=TIMEOUT_BALASAN) as s:
-                s.sendall((json.dumps({"type": tipe, "from": self.id}) + "\n").encode())
-                baris = s.makefile().readline()
-                return json.loads(baris) if baris else {}
-        except OSError:
-            return None
 
-    def jalankan_server(self):
-        server = socket.create_server((HOST, self.port))
-        while True:
-            conn, _ = server.accept()
-            threading.Thread(target=self.tangani_koneksi, args=(conn,), daemon=True).start()
-
-    def tangani_koneksi(self, conn):
-        with conn:
-            baris = conn.makefile().readline()
-            if not baris:
-                return
-            balasan = self.on_message(json.loads(baris))
-            if balasan:
-                conn.sendall((json.dumps(balasan) + "\n").encode())
 
     # ---------- Bully Algorithm ----------
     def on_message(self, pesan):
