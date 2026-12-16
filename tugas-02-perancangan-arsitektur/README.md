@@ -13,7 +13,30 @@ Melanjutkan Tugas 1: FoodGo butuh sistem yang **decoupled** agar tim kurir dan t
 3. Jelaskan alur satu skenario penuh secara end-to-end di diagram (misalnya: pelanggan buat pesanan → bayar → resto terima notifikasi → kurir ditugaskan) — tunjukkan komponen mana berkomunikasi dengan siapa, dan **jenis komunikasinya** (sinkron/asinkron, request-response/event).
 4. Analisis tertulis: kenapa gaya ini mengatasi masalah *coupling* dari Tugas 1, dan apa trade-off-nya (mis. Pub-Sub menambah kompleksitas debugging karena alur tidak linear).
 
--
+**Kelompok:** Kelompok 5
+ 
+| Nama | NIM | Kontribusi |
+|---|---|---|
+| Gusti Rifan | 103072400150 | Pemilihan dan analisis arsitektur SOA + Publish-Subscribe |
+| Gde Andika Ananta Putra | 103072400161 | Komponen dan diagram arsitektur |
+| Dyandra Alifyan Nugroho | 103072400014 | Skenario end-to-end dan alur komunikasi |
+| Muhammad Rajwa Al Fathan Koessaputra | 103072400113 | Analisis coupling, trade-off, dan kesimpulan |
+ 
+---
+ 
+## 1. Gaya Arsitektur yang Dipilih
+ 
+Kami memilih **kombinasi SOA dan Publish-Subscribe**:
+ 
+- SOA untuk service inti. Pesanan, Pembayaran, dan Katalog Resto menjadi service terpisah yang masing-masing punya database sendiri dan diakses lewat API. Dengan komunikasi sinkron(request-response) karena pelanggan butuh jawaban langsung, misalnya "menu apa yang tersedia?" atau "pembayaran berhasil atau tidak?".
+- Publish-Subscribe untuk kejadian setelah pesanan dibayar. Pemberitahuan ke resto, penugasan kurir, dan notifikasi ke pelanggan dikirim sebagai event asinkron lewat message broker. Pelanggan tidak perlu menunggu kurir ditemukan untuk mendapat konfirmasi bahwa pesanannya diterima.
+
+alasan memilih SOA dan Pub-Sub karena Sinkron hanya dipakai untuk langkah yang memang butuh jawaban langsung dan Sisanya asinkron, sehingga tim kurir dan tim resto bisa deploy tanpa mengganggu alur pemesanan. 
+jika memakai SOA saja (semua sinkron) maka Service Pesanan harus memanggil Resto, Kurir, dan Notifikasi satu per satu lalu menunggu semuanya. Jika Service Kurir sedang di-deploy ulang atau lambat, pembuatan pesanan ikut gagal.
+jika memakai Pub-Sub saja (semua event) maka Langkah yang butuh jawaban pasti saat itu juga atau realtime, seperti cek menu dan proses pembayaran, menjadi rumit. Pelanggan harus menunggu event balasan tanpa tahu kapan datangnya, dan alur pembayaran yang sensitif sulit dilacak.
+
+ 
+---
  
 ## 2. Komponen dan Diagram Arsitektur
  
