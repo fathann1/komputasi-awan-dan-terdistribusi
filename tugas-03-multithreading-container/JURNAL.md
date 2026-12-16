@@ -1,5 +1,21 @@
 # Jurnal Proses — Tugas 3
 
+## [diskusi 1] — Memahami studi kasus dan pembagian tugas
+- Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
+- Media: **[tatap muka]**
+- Poin diskusi:
+  - Membaca ulang studi kasus: server FoodGo membuat satu proses OS baru (`fork()`) untuk setiap pesanan. Setiap proses membawa ruang memori dan interpreter sendiri, jadi 100 pesanan bersamaan berarti 100 salinan overhead dan memori server habis.
+  - Menghubungkan dengan Tugas 2: Service Pesanan di arsitektur baru harus bisa menerima banyak pesanan sekaligus tanpa membuat satu proses per pesanan.
+  - Menyepakati bahwa program harus menunjukkan dua hal: pemrosesan konkuren dengan thread, dan race condition yang muncul lalu diperbaiki.
+- Opsi cara memproses pesanan yang dipertimbangkan:
+  - **Sekuensial:** pesanan diproses satu per satu. Aman dari race condition, tetapi pesanan ke-100 harus menunggu 99 pesanan sebelumnya. Tidak memenuhi syarat konkuren.
+  - **Multiprocessing (satu proses per pesanan):** ini justru masalah awal FoodGo. Setiap proses punya memori sendiri, sehingga boros resource.
+  - **Multithreading (satu thread per pesanan di satu proses):** thread berbagi memori yang sama dan hanya butuh stack kecil. Risikonya, data bersama bisa rusak (race condition) jika tidak disinkronkan.
+- Pembagian tugas:
+  - Gusti → implementasi worker dan simulasi thread (`src/order_simulator.py`).
+  - Andika → percobaan tanpa/dengan lock dan pengumpulan bukti (log + screenshot).
+  - Dyandra → Dockerfile, build image, dan bukti container jalan.
+  - Fathan → analisis di README (kenapa threading, kenapa container).
 
 ## Kenapa akhirnya pilih multithreading + Lock
 - Beban kerja memproses pesanan didominasi menunggu I/O (database, payment, notifikasi). Selama menunggu I/O, GIL Python dilepas, sehingga thread tetap berjalan konkuren secara efektif.
@@ -88,7 +104,8 @@ Perilakunya sama seperti tanpa Docker: tanpa lock hasilnya salah dan berubah-uba
 * **Muhammad Rajwa Al Fathan Koessaputra mengomentari bagian Gusti Rifan (implementasi thread):**
   Pemisahan baca-proses-tulis dengan `sleep` 1 ms membuat race condition terlihat jelas, dan alasannya masuk akal karena mewakili waktu proses pesanan. Satu thread per pesanan juga sesuai dengan studi kasus. Saran: coba `ThreadPoolExecutor` dengan jumlah worker terbatas. Di server sungguhan, 1000 pesanan sebaiknya tidak membuat 1000 thread, dan ini tetap sejalan dengan tujuan menghemat resource.
 
-* 
+* **Gusti Rifan mengomentari bagian Gde Andika Ananta Putra (bukti race condition & lock):**
+  Bukti sudah kuat: tiga kali run per skenario, angka tanpa lock berubah-ubah (7–8), dan penjelasan *lost update* tepat. Satu hal perlu diperjelas. Jurnal menyebut critical section sebaiknya sekecil mungkin, tetapi `with lock:` saat ini membungkus baca–proses–tulis termasuk `sleep`. Akibatnya semua thread berjalan bergiliran, dan waktu naik dari 0,013 s ke 0,16 s (kira-kira 100 × 1,6 ms). Jika `sleep` dipindah ke luar lock dan hanya `counter += 1` yang dikunci, hasil tetap 100 dan waktunya jauh lebih cepat. Itu bisa jadi perbandingan ketiga yang bagus. 
 
 * **Gde Andika Ananta Putra mengomentari bagian Dyandra Alifyan Nugroho (Dockerfile & container):**
   Pilihan `python:3.12-slim` tepat karena versinya sama dengan percobaan lokal dan ukurannya kecil. Alasan `python -u` juga masuk akal, dan perbandingan container dengan VM relevan dengan masalah resource di studi kasus. Saran: tambahkan `.dockerignore` (misalnya untuk `bukti/` dan `__pycache__`) dan pertimbangkan menjalankan program sebagai non-root user. Klaim bahwa perbedaan 12–14 vs 7–8 disebabkan penjadwalan Linux vs Windows masih berupa dugaan. Sebaiknya ditulis "kemungkinan", atau dibuktikan dengan menjalankan skrip lokal di Linux/WSL.
