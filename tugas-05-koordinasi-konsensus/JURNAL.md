@@ -9,9 +9,9 @@
   - Skeleton `src/node.py` tidak ada di repo, sehingga bagian jaringan (socket, kirim/terima pesan) juga harus dibuat sendiri.
 - Pembagian tugas:
   - **Gusti Rifan** → infrastruktur socket (`kirim`, `jalankan_server`).
-  - **[nama]** → `on_message` dan `start_election`.
+  - **** → `on_message` dan `start_election`.
   - **[nama]** → `declare_leader` dan `monitor_leader`.
-  - **[nama]** → pengujian 2 skenario, bukti, dan analisis README.
+  - **Gde Andika Ananta Putra** → pengujian 2 skenario, bukti, dan analisis README.
 
 ## Implementasi Bully
 - Format pesan: satu baris JSON `{"type", "from"}` per koneksi TCP. Pengirim menunggu satu baris balasan, sehingga `OK` dan `ALIVE` bisa langsung dibaca sebagai balasan.
