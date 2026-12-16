@@ -2,7 +2,7 @@
 Tugas 15 - Simulasi Sensor Smart City
 
 Beberapa "sensor" (thread berbeda) mengirim data periodik ke RabbitMQ.
-Lengkapi TODO. Pastikan `docker compose up -d` sudah jalan.
+Pastikan `docker compose up -d` sudah jalan.
 """
 
 import pika
@@ -21,20 +21,21 @@ SENSOR_LIST = [
 
 
 def buat_channel():
-    # TODO 1: buat koneksi & channel ke RabbitMQ (localhost), deklarasikan
-    # QUEUE_NAME dengan durable=True (sama seperti pola di Tugas 4).
     connection = pika.BlockingConnection(pika.ConnectionParameters(host="localhost"))
     channel = connection.channel()
     channel.queue_declare(queue=QUEUE_NAME, durable=True)
+    channel.confirm_delivery()  # basic_publish gagal dengan error jika broker tidak menerima pesan
     return connection, channel
 
 
 def baca_nilai_sensor(tipe: str) -> float:
-    # TODO 2: kembalikan nilai simulasi sesuai tipe sensor, misalnya:
-    # - lampu_jalan: 0 (mati) atau 1 (nyala)
-    # - kualitas_udara: nilai AQI acak 20-200
-    # - okupansi_parkir: jumlah slot terisi acak 0-50
-    return random.uniform(0, 100)
+    if tipe == "lampu_jalan":
+        return random.randint(0, 1)  # 0 = mati, 1 = nyala
+    if tipe == "kualitas_udara":
+        return random.uniform(20, 200)  # AQI
+    if tipe == "okupansi_parkir":
+        return random.randint(0, 50)  # slot terisi
+    raise ValueError(f"Tipe sensor tidak dikenal: {tipe}")
 
 
 def jalankan_sensor(sensor: dict):
@@ -47,8 +48,13 @@ def jalankan_sensor(sensor: dict):
                 "nilai": baca_nilai_sensor(sensor["tipe"]),
                 "timestamp": time.time(),
             }
-            # TODO 3: publish `pesan` (json-encoded) ke QUEUE_NAME.
-            print(f"[{sensor['id']}] TODO: kirim {pesan}")
+            channel.basic_publish(
+                exchange="",
+                routing_key=QUEUE_NAME,
+                body=json.dumps(pesan),
+                properties=pika.BasicProperties(delivery_mode=2),  # pesan ditulis ke disk broker
+            )
+            print(f"[{sensor['id']}] terkirim: {pesan['nilai']:.2f}", flush=True)
             time.sleep(random.uniform(2, 5))
     finally:
         connection.close()

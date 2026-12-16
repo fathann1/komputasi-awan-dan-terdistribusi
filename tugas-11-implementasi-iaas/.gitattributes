@@ -1,0 +1,2 @@
+# CRLF membuat bash di dalam container gagal menjalankan script.
+*.sh text eol=lf

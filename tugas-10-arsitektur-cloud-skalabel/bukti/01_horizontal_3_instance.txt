@@ -1,0 +1,51 @@
+Wed, Dec 16, 2026 10:53:10 PM
+HORIZONTAL: 3 instance x 0,5 CPU / 256 MB
+SERVICE   STATUS         PORTS
+app1      Up 7 seconds   
+app2      Up 7 seconds   
+app3      Up 7 seconds   
+nginx     Up 7 seconds   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+
+$ load_test.py 300 30
+Mengirim 300 request dengan concurrency 30 ...
+Selesai dalam 1.62 detik (185 request sukses/detik)
+Distribusi beban per instance:
+  app1: 100 request
+  app2: 100 request
+  app3: 100 request
+Latensi sukses: rata-rata 104 ms, p95 173 ms, maks 1083 ms
+
+$ load_test.py 3000 300
+Mengirim 3000 request dengan concurrency 300 ...
+Selesai dalam 11.27 detik (260 request sukses/detik)
+Distribusi beban per instance:
+  ERROR: 69 request
+  app1: 984 request
+  app2: 970 request
+  app3: 977 request
+Latensi sukses: rata-rata 888 ms, p95 3243 ms, maks 4891 ms
+  error 69x: timed out
+
+$ load_test.py 3000 300
+[docker stats saat beban] app1-1=47.70% app2-1=52.21% app3-1=49.32% 
+Mengirim 3000 request dengan concurrency 300 ...
+Selesai dalam 10.44 detik (283 request sukses/detik)
+Distribusi beban per instance:
+  ERROR: 49 request
+  app1: 990 request
+  app2: 979 request
+  app3: 982 request
+Latensi sukses: rata-rata 899 ms, p95 3213 ms, maks 5004 ms
+  error 49x: timed out
+
+$ load_test.py 3000 300
+Mengirim 3000 request dengan concurrency 300 ...
+Selesai dalam 11.38 detik (259 request sukses/detik)
+Distribusi beban per instance:
+  ERROR: 58 request
+  app1: 989 request
+  app2: 969 request
+  app3: 984 request
+Latensi sukses: rata-rata 900 ms, p95 3285 ms, maks 4772 ms
+  error 58x: timed out
+

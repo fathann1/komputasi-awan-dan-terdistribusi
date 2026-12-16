@@ -1,0 +1,56 @@
+Wed, Dec 16, 2026 10:55:11 PM
+VERTICAL: 1 instance x 2 CPU / 1 GB (tanpa Nginx)
+NAMES      STATUS         PORTS
+vertical   Up 5 seconds   0.0.0.0:8080->8000/tcp, [::]:8080->8000/tcp
+
+$ load_test.py 300 30
+Mengirim 300 request dengan concurrency 30 ...
+Selesai dalam 2.85 detik (105 request sukses/detik)
+Distribusi beban per instance:
+  vertical: 300 request
+Latensi sukses: rata-rata 231 ms, p95 1104 ms, maks 2114 ms
+
+$ load_test.py 3000 300
+Mengirim 3000 request dengan concurrency 300 ...
+Selesai dalam 16.92 detik (171 request sukses/detik)
+Distribusi beban per instance:
+  ERROR: 114 request
+  vertical: 2886 request
+Latensi sukses: rata-rata 1342 ms, p95 4270 ms, maks 6707 ms
+  error 76x: <urlopen error timed out>
+  error 38x: timed out
+
+$ load_test.py 3000 300
+[docker stats saat beban] vertical=85.39% 
+Mengirim 3000 request dengan concurrency 300 ...
+Selesai dalam 16.41 detik (179 request sukses/detik)
+Distribusi beban per instance:
+  ERROR: 64 request
+  vertical: 2936 request
+Latensi sukses: rata-rata 1351 ms, p95 4205 ms, maks 7538 ms
+  error 38x: <urlopen error timed out>
+  error 26x: timed out
+
+$ load_test.py 3000 300
+Mengirim 3000 request dengan concurrency 300 ...
+Selesai dalam 17.42 detik (162 request sukses/detik)
+Distribusi beban per instance:
+  ERROR: 187 request
+  vertical: 2813 request
+Latensi sukses: rata-rata 1170 ms, p95 3555 ms, maks 6563 ms
+  error 105x: <urlopen error timed out>
+  error 82x: timed out
+
+=== instance tunggal dimatikan 3 detik setelah load test dimulai
+$ load_test.py 3000 100
+>>> 22:56:12 docker kill vertical
+Mengirim 3000 request dengan concurrency 100 ...
+Selesai dalam 4.16 detik (86 request sukses/detik)
+Distribusi beban per instance:
+  ERROR: 2641 request
+  vertical: 359 request
+Latensi sukses: rata-rata 382 ms, p95 1397 ms, maks 2221 ms
+  error 2617x: <urlopen error [Errno 111] Connection refused>
+  error 16x: Remote end closed connection without response
+  error 8x: [Errno 104] Connection reset by peer
+

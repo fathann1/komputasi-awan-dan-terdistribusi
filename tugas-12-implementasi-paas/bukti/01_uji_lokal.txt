@@ -1,0 +1,31 @@
+Wed, Dec 16, 2026 11:01:20 PM
+$ pip install -r requirements.txt && gunicorn app:app   (PORT=10000, dipetakan ke localhost:5000)
+Collecting gunicorn==22.0.0 (from -r requirements.txt (line 2))
+  Downloading gunicorn-22.0.0-py3-none-any.whl.metadata (4.4 kB)
+Collecting packaging (from gunicorn==22.0.0->-r requirements.txt (line 2))
+Downloading gunicorn-22.0.0-py3-none-any.whl (84 kB)
+Installing collected packages: packaging, MarkupSafe, itsdangerous, click, blinker, Werkzeug, Jinja2, gunicorn, flask
+Successfully installed Jinja2-3.1.6 MarkupSafe-3.0.4 Werkzeug-3.1.9 blinker-1.9.0 click-8.5.1 flask-3.0.3 gunicorn-22.0.0 itsdangerous-2.2.0 packaging-26.4
+[2026-12-16 15:01:18 +0000] [10] [INFO] Starting gunicorn 22.0.0
+[2026-12-16 15:01:18 +0000] [10] [INFO] Listening at: http://0.0.0.0:10000 (10)
+[2026-12-16 15:01:18 +0000] [11] [INFO] Booting worker with pid: 11
+
+$ curl -i localhost:5000/
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Wed, 16 Dec 2026 15:01:21 GMT
+Connection: close
+Content-Type: text/html; charset=utf-8
+Content-Length: 72
+
+<h1>FoodGo - Kelompok 5</h1><p>Waktu server: 16-12-2026 22:01:21 WIB</p>
+
+$ curl -i localhost:5000/health
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Wed, 16 Dec 2026 15:01:21 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 63
+
+{"status":"ok","timestamp":"2026-12-16T22:01:21.440414+07:00"}

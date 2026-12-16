@@ -65,3 +65,78 @@ tugas-10-arsitektur-cloud-skalabel/
 Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — lihat [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Boleh bertanya konsep umum load balancing ke AI; **tidak boleh** meminta AI menuliskan isi `# TODO` di `app/app.py`, `nginx/nginx.conf`, atau `load_test.py`. Catat pemakaian AI di "Log Penggunaan AI" pada `JURNAL.md`.
 
 - `JURNAL.md` wajib mencatat apa yang terjadi jika satu instance `app` dimatikan saat load test berjalan (jalankan skenario ini dan catat hasilnya, jangan cuma diklaim tanpa data).
+
+---
+
+## Analisis Kelompok 5
+
+### Pengaturan percobaan
+- Setiap request menunggu 50 ms (simulasi query database) dan memakai sekitar 3,4 ms CPU. Beban CPU ditambahkan karena dengan `sleep` saja server tidak pernah jenuh, sehingga kedua jenis scaling tidak dapat dibedakan.
+- Instance kecil: 0,5 CPU dan 256 MB. Instance besar: 2 CPU dan 1 GB, setara total 4 instance kecil.
+- Load test dijalankan dari container di dalam VM Docker, karena saat dijalankan langsung dari Windows klien lebih lambat dan menambah timeout. Timeout klien 5 detik.
+- Beban ringan 300 request (30 konkuren). Beban berat 3.000 request (300 konkuren), diulang 3 kali.
+
+### 1. Bukti distribusi beban
+
+| Skenario | app1 | app2 | app3 | app4 | Gagal |
+|---|---|---|---|---|---|
+| 3 instance, 300 request | 100 | 100 | 100 | - | 0 |
+| 4 instance, 300 request | 75 | 75 | 75 | 75 | 0 |
+| 3 instance, 3.000 request (uji ke-1) | 984 | 970 | 977 | - | 69 |
+| 4 instance, 3.000 request (uji ke-1) | 746 | 747 | 738 | 733 | 36 |
+
+Pembagian rata karena Nginx memakai round-robin secara bawaan. Pada beban berat angkanya sedikit berbeda karena request yang timeout tidak tercatat di instance mana pun. Bukti: `bukti/01_horizontal_3_instance.txt` dan `bukti/03_horizontal_4_instance.txt`.
+
+Screenshot terminal ada di `bukti/01` sampai `bukti/04` (`.png`). Screenshot diambil dari pengujian ulang satu kali, jadi angkanya berbeda dari tabel (yang berasal dari file `.txt`), tetapi urutan hasilnya sama: 4 instance tercepat, lalu 3 instance, lalu vertical.
+
+### 2. Horizontal vs Vertical
+Rata-rata dari 3 kali uji, 3.000 request dengan 300 konkuren:
+
+| Skenario | Total CPU | Request sukses/detik | Latensi rata-rata | p95 | Gagal |
+|---|---|---|---|---|---|
+| Horizontal, 3 instance | 1,5 | 267 | 896 ms | 3,2 s | 2,0% |
+| Horizontal, 4 instance | 2 | **321** | **763 ms** | **2,9 s** | **1,0%** |
+| Vertical, 1 instance | 2 | 171 | 1.288 ms | 4,0 s | 4,1% |
+
+**Horizontal lebih tangguh untuk kasus TicketGo.** Tiga instance dengan total 1,5 CPU mengalahkan satu instance dengan 2 CPU. Penyebabnya:
+1. **CPU tambahan tidak terpakai.** Saat beban penuh, instance besar hanya memakai 85% dari jatah 200%, sedangkan setiap instance kecil mentok di sekitar 50% (batasnya). Server ini satu proses Python, dan GIL hanya mengizinkan satu thread menjalankan kode Python pada satu waktu. Vertical scaling hanya berguna jika aplikasinya mampu memakai semua core.
+2. **Antrean koneksi hanya satu.** Sebagian besar kegagalan pada instance tunggal adalah `<urlopen error timed out>`, artinya koneksi tidak sempat diterima. Error ini tidak muncul pada skenario horizontal karena koneksi ditampung Nginx terlebih dahulu. Ini mirip dengan server TicketGo yang kehabisan koneksi.
+3. **Single point of failure.** Satu instance dimatikan 3 detik setelah uji dimulai (3.000 request, 100 konkuren):
+
+   | Skenario | Gagal | Yang terjadi |
+   |---|---|---|
+   | Horizontal, app2 mati | 26 (0,9%) | Nginx mengalihkan request ke app1 dan app3 |
+   | Vertical, instance tunggal mati | 2.641 (88%) | Semua request berikutnya ditolak (`Connection refused`) |
+
+**Batas kesimpulan ini:** instance besar diuji tanpa Nginx, jadi selisihnya gabungan dari efek jumlah instance dan efek Nginx. Jika aplikasi dijalankan dengan beberapa proses (mis. Gunicorn 4 worker), selisih throughput akan mengecil, tetapi masalah single point of failure tetap ada. Vertical scaling tetap masuk akal untuk komponen yang sulit dipecah, misalnya database stok tiket.
+
+**Skala sebenarnya:** 1 juta pengguna per menit berarti sekitar 16.700 request/detik jika setiap orang mengirim satu request. Dengan sekitar 80 request/detik per instance kecil, dibutuhkan **lebih dari 200 instance**. Dalam praktik, jumlah itu perlu ditekan dengan CDN untuk halaman statis dan *waiting room* agar lonjakan masuk bertahap.
+
+### 3. Keterbatasan dibanding auto-scaling
+Scale-up dari 3 ke 4 instance kami lakukan manual: mengubah dua file, lalu restart sehingga layanan sempat berhenti. Dengan lonjakan 1 menit, proses ini pasti terlambat. Di AWS, Auto Scaling Group melakukannya tanpa campur tangan manusia. Komponen yang dibutuhkan agar simulasi ini otomatis:
+
+| Komponen | Fungsi | Contoh | Kondisi di simulasi |
+|---|---|---|---|
+| Metric collector | Mengukur CPU, request/detik, latensi | Prometheus, CloudWatch | Dilihat manual lewat `docker stats` |
+| Auto-scaler | Memutuskan kapan menambah/mengurangi, dengan batas minimum, maksimum, dan cooldown | ASG policy, Kubernetes HPA | Manusia |
+| Orchestrator | Menyalakan instance dari image yang sama | ASG launch template, Kubernetes | `docker compose up` |
+| Service discovery | Mendaftarkan instance baru ke load balancer tanpa restart | Target group ALB, Kubernetes Service | Alamat ditulis tetap di `nginx.conf` |
+| Health check | Mengeluarkan instance sakit dan **menggantinya** | Health check ALB + ASG | Nginx hanya pasif: menghindari app2, tetapi tidak menghidupkannya kembali |
+
+Perbedaan lain: semua instance di sini berbagi satu laptop, jadi tidak ada ketahanan terhadap matinya mesin fisik atau zona. Auto-scaling sungguhan pun butuh puluhan detik sampai menit untuk menyalakan instance. Karena waktu buka penjualan tiket **sudah diketahui**, TicketGo sebaiknya memakai *scheduled scaling* sebelum penjualan dibuka, dan auto-scaling reaktif sebagai cadangan.
+
+### Cara menjalankan
+```bash
+docker compose up --build -d
+python load_test.py            # 300 request, 30 konkuren
+python load_test.py 3000 300   # total request, konkurensi
+
+# tanpa pengaruh klien Windows/Mac (dari dalam VM Docker; PowerShell/Linux/Mac)
+docker run --rm --network host -v "${PWD}:/w:ro" python:3.12-slim python /w/load_test.py 3000 300
+
+# vertical scaling
+docker compose down
+docker build -t ticketgo-app ./app
+docker run --rm --cpus=2 --memory=1g -e INSTANCE_ID=vertical -p 8080:8000 ticketgo-app
+```
+Repo berisi kondisi akhir (4 instance). Untuk mengulang uji 3 instance, hapus `app4` dari `docker-compose.yml` dan `nginx/nginx.conf`.

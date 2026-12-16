@@ -1,0 +1,18 @@
+Wed, Dec 16, 2026 11:00:51 PM
+$ # 1. data rusak, lalu dipulihkan dari backup terbaru
+sebelum : id_pesanan,total
+rusak   : RUSAK
+dari    : /data/backup/backup-20261216-150001.tar.gz
+dipulihkan: id_pesanan,total
+
+$ # 2. folder sumber hilang: backup harus gagal tanpa menghapus backup lama
+backup-20261216-145801.tar.gz
+backup-20261216-145901.tar.gz
+backup-20261216-150001.tar.gz
+tar: /data/penting: Cannot open: No such file or directory
+tar: Error is not recoverable: exiting now
+2026-12-16 15:00:52 - GAGAL: backup tidak dibuat, backup lama tidak disentuh
+exit code: 1
+backup-20261216-145801.tar.gz
+backup-20261216-145901.tar.gz
+backup-20261216-150001.tar.gz

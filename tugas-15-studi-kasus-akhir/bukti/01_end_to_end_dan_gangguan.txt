@@ -1,0 +1,42 @@
+Wed, Dec 16, 2026 11:07:45 PM
+SERVICE    IMAGE                             STATUS
+minio      cgr.dev/chainguard/minio:latest   Up About a minute
+rabbitmq   rabbitmq:3-management             Up About a minute
+
+[23:08:09] normal, processor hidup
+    terkirim=18  object di MinIO=19  antrean(nama ready unacked consumer)=data_sensor	0	0	1
+[23:08:13] processor dimatikan paksa (kill -9), sensor tetap mengirim
+    terkirim=21  object di MinIO=20  antrean(nama ready unacked consumer)=data_sensor	3	0	0
+[23:08:40] 25 detik kemudian, processor masih mati
+    terkirim=43  object di MinIO=20  antrean(nama ready unacked consumer)=data_sensor	25	0	0
+[23:08:48] processor dinyalakan lagi
+    terkirim=50  object di MinIO=51  antrean(nama ready unacked consumer)=data_sensor	0	0	1
+[23:09:13] MinIO dimatikan 20 detik
+    terkirim=71  antrean=data_sensor	0	17	1
+    processor masih hidup
+/usr/bin/bash: line 62:   443 Killed                  $PY processor/consumer_to_storage.py > $L/c2.log 2>&1
+/usr/bin/bash: line 62:   412 Killed                  $PY sensors/sensor_publisher.py > $L/s.log 2>&1
+[23:09:30] MinIO dan processor hidup lagi, sensor dihentikan
+    terkirim=82  object di MinIO=82  antrean(nama ready unacked consumer)=data_sensor	0	0	1
+
+--- potongan log sensor
+3 sensor berjalan, kirim data ke queue 'data_sensor'. Ctrl+C untuk berhenti.
+[sensor-parkir-01] terkirim: 10.00
+[sensor-lampu-01] terkirim: 0.00
+[sensor-udara-01] terkirim: 150.45
+/usr/bin/bash: line 62:   472 Killed                  $PY processor/consumer_to_storage.py > $L/c3.log 2>&1
+--- potongan log processor setelah dinyalakan lagi
+Menunggu data sensor dari queue 'data_sensor'... (Ctrl+C untuk berhenti)
+Menerima data dari sensor-udara-01: 138.90
+  tersimpan: sensor-udara-01/20261216-230812-929358.json
+Menerima data dari sensor-lampu-01: 1.00
+  tersimpan: sensor-lampu-01/20261216-230813-459976.json
+Menerima data dari sensor-parkir-01: 23.00
+  tersimpan: sensor-parkir-01/20261216-230813-838790.json
+--- contoh object
+sensor-lampu-01/20261216-230749-471735.json 100 byte
+sensor-lampu-01/20261216-230753-044303.json 100 byte
+sensor-lampu-01/20261216-230757-903308.json 100 byte
+sensor-udara-01/20261216-230919-458062.json 120 byte
+sensor-udara-01/20261216-230922-520018.json 119 byte
+{"sensor_id": "sensor-lampu-01", "tipe": "lampu_jalan", "nilai": 0, "timestamp": 1797433669.4717352}

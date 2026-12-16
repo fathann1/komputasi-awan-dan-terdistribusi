@@ -1,0 +1,31 @@
+Wed, Dec 16, 2026 11:06:58 PM
+=== 1. bad_app.py di mesin bersih (python:3.12-slim, tanpa install apa pun)
+Traceback (most recent call last):
+  File "/app/bad_app.py", line 12, in <module>
+    import requests  # dipakai tapi tidak pernah dicantumkan di file dependency manapun
+    ^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'requests'
+exit code: 1
+
+=== 2. bad_app.py setelah requests dipasang manual: path laptop developer tidak ada
+Traceback (most recent call last):
+  File "/app/bad_app.py", line 37, in <module>
+Menghubungkan ke database: postgresql://admin:[password tercetak di sini]@db.internal.foodgo.com:5432/orders
+    catat_log("Aplikasi dimulai")
+  File "/app/bad_app.py", line 31, in catat_log
+    with open(LOG_PATH, "a") as f:
+         ^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/developer-a/foodgo/logs/app.log'
+
+=== 3. fixed_app.py tanpa config: berhenti dengan pesan jelas
+No broken requirements found.
+Config wajib belum di-set: DATABASE_URL
+exit code: 1
+
+=== 4. fixed_app.py dengan config dari .env.example
+2026-12-16 15:07:39,728 INFO Config lengkap, aplikasi dimulai
+exit code: 0
+
+=== 5. kirim_notifikasi_pembayaran ke payment gateway tiruan (kode sama, hanya env berbeda)
+gateway menerima: {"user_id": "U001", "jumlah": 50000} | api key cocok: True
+status: 200

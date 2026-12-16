@@ -1,0 +1,26 @@
+Wed, Dec 16, 2026 10:53:50 PM
+app2 dimatikan 3 detik setelah load test dimulai
+$ load_test.py 3000 100
+>>> 22:53:54 docker compose kill app2
+Mengirim 3000 request dengan concurrency 100 ...
+Selesai dalam 17.84 detik (167 request sukses/detik)
+Distribusi beban per instance:
+  ERROR: 26 request
+  app1: 1394 request
+  app2: 191 request
+  app3: 1389 request
+Latensi sukses: rata-rata 422 ms, p95 1569 ms, maks 4441 ms
+  error 26x: timed out
+
+SERVICE   STATUS                        PORTS
+app1      Up About a minute             
+app2      Exited (137) 15 seconds ago   
+app3      Up About a minute             
+nginx     Up About a minute             0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+
+--- log error nginx
+nginx-1  | 2026/12/16 14:53:53 [error] 30#30: *20121 upstream prematurely closed connection while reading response header from upstream, client: 172.18.0.1, server: , request: "GET / HTTP/1.1", upstre
+nginx-1  | 2026/12/16 14:53:53 [error] 30#30: *20115 upstream prematurely closed connection while reading response header from upstream, client: 172.18.0.1, server: , request: "GET / HTTP/1.1", upstre
+nginx-1  | 2026/12/16 14:53:53 [error] 30#30: *18981 upstream prematurely closed connection while reading response header from upstream, client: 172.18.0.1, server: , request: "GET / HTTP/1.1", upstre
+nginx-1  | 2026/12/16 14:53:53 [error] 30#30: *18993 upstream prematurely closed connection while reading response header from upstream, client: 172.18.0.1, server: , request: "GET / HTTP/1.1", upstre
+total baris error nginx: 23

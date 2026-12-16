@@ -87,3 +87,97 @@ tugas-15-studi-kasus-akhir/
 Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — lihat [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Boleh bertanya ke AI opsi konsep sistem terdistribusi mana yang cocok diintegrasikan untuk brainstorming; **tidak boleh** meminta AI menuliskan isi `# TODO` di `sensor_publisher.py`/`consumer_to_storage.py` atau laporan akhir. Catat pemakaian AI di "Log Penggunaan AI" pada `JURNAL.md`.
 
 - Karena ini proyek akhir, video demo di `bukti/` wajib lebih lengkap dari tugas lain: tunjukkan sistem berjalan end-to-end, lalu jalankan skenario gangguan (mis. matikan salah satu komponen) secara langsung dalam rekaman yang sama — bukan potongan klip terpisah yang bisa disunting untuk menyembunyikan kegagalan.
+
+---
+
+## Laporan Akhir Kelompok 5
+
+### 1. Arsitektur final
+```mermaid
+flowchart LR
+    subgraph S["sensor_publisher.py (3 thread)"]
+        A[sensor-lampu-01]
+        B[sensor-udara-01]
+        C[sensor-parkir-01]
+    end
+    subgraph D["Docker Compose"]
+        Q[["RabbitMQ: queue data_sensor (durable)"]]
+        M[("MinIO: bucket smart-city-data")]
+    end
+    A & B & C -- "publish, pesan persistent" --> Q
+    Q -- "consume" --> P[consumer_to_storage.py]
+    P -- "1. put_object (API S3)" --> M
+    P -. "2. ack setelah tersimpan" .-> Q
+    M -.-> K[Dashboard kota, rencana]
+```
+
+Setiap data disimpan sebagai satu object, misalnya `sensor-udara-01/20261216-230812-929358.json`. Nama sensor menjadi awalan supaya data satu sensor mudah diambil.
+
+### 2. Konsep terdistribusi: Message Queue (Tugas 4)
+**Mengapa message queue?** Sensor di lapangan tidak bisa menunggu. Kalau sensor menulis langsung ke storage, setiap kali storage mati data pada saat itu hilang. Dengan antrean, sensor cukup memastikan broker menerima pesan. Alternatif lain menjawab masalah berbeda: Bully memilih koordinator dan DHT membagi sensor ke gateway. Keduanya berguna saat gateway sudah banyak, sedangkan prototipe ini baru punya satu jalur.
+
+| Keputusan | Alasan | Konsekuensi |
+|---|---|---|
+| **Ack setelah tersimpan**, bukan saat diterima | Jika processor mati di tengah proses, RabbitMQ mengirim ulang pesannya | Pesan bisa diproses dua kali (*at-least-once*) |
+| **Nama object dari waktu baca sensor**, bukan waktu simpan | Pesan yang dikirim ulang menimpa object yang sama, sehingga tidak ada duplikat | Jam sensor harus cukup akurat |
+| **Queue durable, pesan persistent, publisher confirm** | Antrean ditulis ke disk, dan sensor mendapat error jika broker tidak menerima | Sedikit lebih lambat, tidak terasa pada 3 sensor |
+| **Kredensial MinIO dapat diganti lewat environment variable** | Pelajaran Tugas 13 dan 14. Nilai bawaan hanya untuk simulasi lokal | Di lingkungan nyata wajib diganti |
+
+### 3. Bukti berjalan dan skenario gangguan
+Log lengkap ada di `bukti/01_end_to_end_dan_gangguan.txt`, dan tabel di bawah berasal dari log itu. Screenshot diambil dari pengujian ulang terpisah dengan penyimpanan kosong:
+- `bukti/01_end_to_end.png`: data sensor sampai ke MinIO.
+- `bukti/02_skenario_gangguan.png`: processor mati, 22 pesan tertahan di antrean, lalu semuanya tersimpan (6 + 22 = 28 object).
+- `bukti/03_rabbitmq_antrean_saat_processor_mati.png` dan `bukti/04_minio_dashboard.png`: dashboard RabbitMQ dan MinIO.
+
+| Waktu | Kejadian | Terkirim | Object di MinIO | Antrean |
+|---|---|---|---|---|
+| 23:08:09 | Normal | 18 | 19* | 0 |
+| 23:08:13 | Processor dimatikan paksa (`kill -9`) | 21 | 20* | 3 |
+| 23:08:40 | Processor masih mati | 43 | 20 | **25** |
+| 23:08:48 | Processor dinyalakan lagi | 50 | 51* | 0 |
+| 23:09:13 | MinIO dimatikan 20 detik | 71 | - | **17** menunggu ack |
+| 23:09:30 | MinIO dan processor hidup lagi, sensor dihentikan | **82** | **82** | 0 |
+
+\* Angka diambil berurutan sementara sensor tetap mengirim, sehingga bisa selisih beberapa pesan. Baris terakhir diambil setelah sensor berhenti.
+
+**Hasil akhir: 82 terkirim, 82 tersimpan, tidak ada yang hilang dan tidak ada duplikat**, walaupun dua komponen sempat mati. Sensor tidak pernah berhenti mengirim dan tidak perlu tahu ada gangguan.
+
+Saat MinIO mati, processor tidak berhenti tetapi menggantung mencoba menyimpan ulang, dan 17 pesan tertahan tanpa ack. Setelah MinIO hidup, processor kami matikan dan nyalakan ulang, lalu RabbitMQ mengirim kembali semua pesan itu. Inilah manfaat ack diletakkan paling akhir.
+
+### 4. Kaitan dengan konsep cloud
+
+| Prototipe | Padanan di cloud | Tugas terkait |
+|---|---|---|
+| RabbitMQ | Amazon MQ atau SQS (layanan terkelola) | 4, 12 |
+| MinIO | Amazon S3, API-nya sama | 9, 11 |
+| `consumer_to_storage.py` | Beberapa worker yang ditambah otomatis berdasarkan panjang antrean | 10 |
+| Kredensial dari environment variable | Secrets Manager, izin hanya tulis ke satu bucket | 13, 14 |
+
+Processor dapat di-*scale* horizontal tanpa mengubah kode: jika dijalankan beberapa kali, RabbitMQ membagi pesan di antara mereka.
+
+### 5. Keterbatasan
+- **RabbitMQ menjadi single point of failure.** Jika broker mati, sensor gagal mengirim dan berhenti. Di produksi dibutuhkan cluster broker dan buffer lokal di sensor.
+- Data antrean tidak memakai volume, sehingga `docker compose down` menghapus pesan yang belum diproses (`stop`/`start` aman).
+- Satu object per pembacaan boros untuk ribuan sensor. Sebaiknya digabung per beberapa menit.
+- **Image MinIO diganti.** Image `minio/minio` di skeleton sudah ditarik dari Docker Hub (September 2026) sehingga `docker compose up` gagal. Kami memakai build MinIO dari Chainguard, dengan API S3 dan dashboard di port yang sama.
+
+### 6. Refleksi: bagaimana 15 tugas saling terhubung
+Semester ini bergerak dari *mengapa sistem terdistribusi sulit* ke *bagaimana menjalankannya di cloud*:
+
+- **Tugas 1–3** menunjukkan masalahnya (jaringan tidak selalu andal) dan blok dasarnya: arsitektur yang terpisah, thread, dan container. Semua itu ada di sini: tiga thread sensor dan layanan dalam container.
+- **Tugas 4–7** memberi alat untuk menghadapi kegagalan. Prototipe ini memakai antrean (4) dan menerima *eventual consistency* (7): dashboard boleh terlambat beberapa detik, asalkan datanya akhirnya lengkap.
+- **Tugas 9–12** menjawab di mana sistem dijalankan dan siapa yang mengurusnya, serta menunjukkan bahwa menambah instance lebih tangguh daripada memperbesar satu server (10).
+- **Tugas 13–14** memastikan sistem dapat dipindahkan dan tidak membocorkan rahasia.
+
+Benang merahnya adalah **kegagalan harus dianggap normal**. Nginx mengalihkan request saat satu instance mati (Tugas 10), backup diuji sebelum dianggap sah (Tugas 11), dan di sini ack baru dikirim setelah data tersimpan.
+
+**Bagian tersulit sepanjang semester menurut kami:** **[isi oleh kelompok, berdasarkan pengalaman sendiri]**
+
+### Cara menjalankan
+```bash
+docker compose up -d
+pip install -r requirements.txt
+python processor/consumer_to_storage.py    # terminal 1
+python sensors/sensor_publisher.py         # terminal 2
+```
+MinIO: `http://localhost:9001` (minioadmin/minioadmin). RabbitMQ: `http://localhost:15672` (guest/guest).

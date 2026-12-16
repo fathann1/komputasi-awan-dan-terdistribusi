@@ -63,3 +63,55 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 
 - Karena hasil akhirnya adalah link publik yang bisa dicek langsung, dosen/asisten akan mengakses aplikasi kalian **secara langsung saat penilaian** — pastikan tetap aktif (tidak di-sleep karena tidak dipakai lama, atau kalian tahu cara membangunkannya) sampai jadwal penilaian selesai.
 - `JURNAL.md` wajib mencatat langkah konfigurasi apa saja yang dilakukan di dashboard platform (bukan cuma "klik deploy") beserta screenshot tiap langkah penting di `bukti/`.
+
+---
+
+## Analisis Kelompok 5
+
+### 1. Aplikasi aktif
+- **Link:** **[isi URL Render setelah deploy, mis. https://nama-service.onrender.com]**
+- **Screenshot browser:** **[tambahkan ke `bukti/`]**
+- **Endpoint:** `/` menampilkan nama kelompok dan waktu server (WIB), `/health` mengembalikan JSON status.
+
+Aplikasi sudah diuji lokal dengan perintah yang sama seperti di platform (`gunicorn app:app`, port dari variabel `PORT`). Hasilnya ada di `bukti/01_uji_lokal.txt`, dengan screenshot terminal `bukti/01_uji_lokal.png` dan browser `bukti/02_browser_lokal.png` (keduanya uji lokal, bukan hasil deploy).
+
+**Konfigurasi deploy di Render** (New → Web Service → pilih repo):
+
+| Pengaturan | Nilai | Alasan |
+|---|---|---|
+| Root Directory | `tugas-12-implementasi-paas/app` | Repo berisi banyak tugas, aplikasi ada di subfolder |
+| Runtime | Python 3 | |
+| Build Command | `pip install -r requirements.txt` | |
+| Start Command | `gunicorn app:app` | Gunicorn otomatis membaca `PORT`. `python app.py` memakai server development Flask |
+| Health Check Path | `/health` | |
+| Instance Type | Free | |
+
+Pada paket gratis, service tidur setelah 15 menit tanpa trafik, dan request pertama sesudahnya butuh sekitar satu menit. **Buka link sekitar satu menit sebelum penilaian untuk membangunkannya.**
+
+### 2. Tanggung jawab kami vs platform
+
+| Pekerjaan | IaaS (Tugas 11) | PaaS (Render) |
+|---|---|---|
+| Kode aplikasi, bug, validasi input | Kami | **Kami** |
+| Versi library di `requirements.txt` | Kami | **Kami** |
+| Rahasia (API key) dan siapa yang boleh mengakses dashboard | Kami | **Kami**, tempat penyimpanannya disediakan platform |
+| Data dan backup | Kami: menulis `provision.sh` sendiri | **Kami**. Disk paket gratis tidak permanen, jadi data harus di luar service |
+| Memasang Python dan web server | Kami: `apt-get install` di `Dockerfile` | Platform menyediakan Python, kami cukup menyebut `gunicorn` |
+| Patching OS | Kami: build ulang image | Platform |
+| Menjalankan ulang proses yang mati | Kami: systemd atau cron | Platform |
+| Port dan reverse proxy | Kami: Nginx dan firewall | Platform, aplikasi cukup membaca `PORT` |
+| HTTPS | Kami: domain, Certbot, perpanjangan sertifikat | Platform, otomatis |
+| Server fisik, listrik, jaringan | Penyedia cloud | Platform |
+
+Di Tugas 11, untuk menjalankan satu script saja kami harus memilih base image, memasang `cron`, mengatur hak akses, dan menjaga container tetap hidup. Di tugas ini tidak ada satu pun konfigurasi OS yang ditulis. Imbalannya adalah kendali: kami tidak bisa masuk sebagai root, service dapat ditidurkan platform, dan kami bergantung pada aturan serta harga platform.
+
+Yang **tidak** berpindah ke platform adalah keamanan aplikasi. Jika `requirements.txt` memakai versi Flask yang punya celah, Render tetap menjalankannya. Hal ini dibahas lebih dalam di Tugas 14.
+
+### 3. Jika butuh library sistem operasi khusus
+`pip install` hanya memasang paket Python. Misalnya FoodGo ingin membaca struk dengan OCR: `pytesseract` berhasil terpasang, tetapi gagal saat dijalankan karena program `tesseract` harus dipasang lewat `apt-get`, dan itu butuh root. Urutan pilihannya:
+
+1. **Cari paket yang sudah membawa binary-nya.** Banyak paket (mis. `psycopg2-binary`) tidak butuh pemasangan di OS. Tetap di PaaS.
+2. **Deploy container custom ke PaaS.** Render juga menerima `Dockerfile`, jadi `apt-get install tesseract-ocr` bisa dilakukan di sana. Scaling dan HTTPS tetap diurus platform, tetapi patching isi image menjadi tanggung jawab kami.
+3. **Pindah ke IaaS** jika yang dibutuhkan menyentuh kernel atau perangkat: driver GPU tertentu, modul kernel, akses USB, atau pengaturan jaringan tingkat rendah. Container tidak cukup karena memakai kernel host (lihat Tugas 11).
+
+Jadi IaaS dipilih ketika kebutuhan tidak bisa dibungkus dalam image, bukan setiap kali `pip` tidak cukup. Untuk aplikasi pada tugas ini, PaaS adalah pilihan yang tepat.

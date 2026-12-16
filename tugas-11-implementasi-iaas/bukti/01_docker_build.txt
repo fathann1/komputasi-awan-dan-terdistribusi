@@ -1,0 +1,109 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 534B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/ubuntu:22.04
+#2 ...
+
+#3 [auth] library/ubuntu:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/ubuntu:22.04
+#2 DONE 5.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.84kB done
+#5 DONE 0.0s
+
+#6 [1/5] FROM docker.io/library/ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f
+#6 resolve docker.io/library/ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f 0.0s done
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 0B / 29.88MB 0.2s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 2.10MB / 29.88MB 1.2s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 4.19MB / 29.88MB 1.7s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 6.29MB / 29.88MB 2.0s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 8.39MB / 29.88MB 2.4s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 10.49MB / 29.88MB 2.7s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 12.58MB / 29.88MB 3.2s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 14.68MB / 29.88MB 3.5s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 16.78MB / 29.88MB 3.9s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 18.87MB / 29.88MB 4.4s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 20.97MB / 29.88MB 4.8s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 23.07MB / 29.88MB 5.3s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 25.17MB / 29.88MB 5.7s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 27.26MB / 29.88MB 6.0s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 29.36MB / 29.88MB 6.5s
+#6 sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 29.88MB / 29.88MB 6.5s done
+#6 extracting sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a
+#6 extracting sha256:c9d5474fbbdf42c1b4618ae53b4ed8653f0d60cf1e3bc0f062290a0c717df00a 0.7s done
+#6 DONE 7.2s
+
+#7 [2/5] RUN apt-get update && apt-get install -y cron && rm -rf /var/lib/apt/lists/*
+#7 1.066 Get:1 http://archive.ubuntu.com/ubuntu jammy InRelease [270 kB]
+#7 1.074 Get:2 http://security.ubuntu.com/ubuntu jammy-security InRelease [129 kB]
+#7 2.329 Get:3 http://archive.ubuntu.com/ubuntu jammy-updates InRelease [128 kB]
+#7 2.628 Get:4 http://archive.ubuntu.com/ubuntu jammy-backports InRelease [127 kB]
+#7 2.655 Get:5 http://security.ubuntu.com/ubuntu jammy-security/universe amd64 Packages [1380 kB]
+#7 2.924 Get:6 http://archive.ubuntu.com/ubuntu jammy/restricted amd64 Packages [164 kB]
+#7 3.030 Get:7 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages [1792 kB]
+#7 3.765 Get:8 http://archive.ubuntu.com/ubuntu jammy/universe amd64 Packages [17.5 MB]
+#7 8.820 Get:9 http://archive.ubuntu.com/ubuntu jammy/multiverse amd64 Packages [266 kB]
+#7 8.856 Get:10 http://archive.ubuntu.com/ubuntu jammy-updates/restricted amd64 Packages [8613 kB]
+#7 11.29 Get:11 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages [4976 kB]
+#7 12.18 Get:12 http://archive.ubuntu.com/ubuntu jammy-updates/multiverse amd64 Packages [104 kB]
+#7 12.20 Get:13 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 Packages [1677 kB]
+#7 13.55 Get:14 http://archive.ubuntu.com/ubuntu jammy-backports/main amd64 Packages [82.9 kB]
+#7 13.56 Get:15 http://archive.ubuntu.com/ubuntu jammy-backports/universe amd64 Packages [35.6 kB]
+#7 15.77 Get:16 http://security.ubuntu.com/ubuntu jammy-security/multiverse amd64 Packages [110 kB]
+#7 16.64 Get:17 http://security.ubuntu.com/ubuntu jammy-security/restricted amd64 Packages [8311 kB]
+#7 21.44 Get:18 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages [4661 kB]
+#7 22.87 Fetched 50.3 MB in 23s (2232 kB/s)
+#7 22.87 Reading package lists...
+#7 23.92 Reading package lists...
+#7 24.97 Building dependency tree...
+#7 25.26 Reading state information...
+#7 25.53 Suggested packages:
+#7 25.53   anacron logrotate checksecurity default-mta | mail-transport-agent
+#7 25.55 The following NEW packages will be installed:
+#7 25.56   cron
+#7 26.08 0 upgraded, 1 newly installed, 0 to remove and 2 not upgraded.
+#7 26.08 Need to get 73.7 kB of archives.
+#7 26.08 After this operation, 261 kB of additional disk space will be used.
+#7 26.08 Get:1 http://archive.ubuntu.com/ubuntu jammy/main amd64 cron amd64 3.0pl1-137ubuntu3 [73.7 kB]
+#7 26.82 debconf: delaying package configuration, since apt-utils is not installed
+#7 26.84 Fetched 73.7 kB in 1s (64.3 kB/s)
+#7 26.87 Selecting previously unselected package cron.
+#7 26.87 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 4393 files and directories currently installed.)
+#7 26.87 Preparing to unpack .../cron_3.0pl1-137ubuntu3_amd64.deb ...
+#7 26.87 Unpacking cron (3.0pl1-137ubuntu3) ...
+#7 26.91 Setting up cron (3.0pl1-137ubuntu3) ...
+#7 26.96 Adding group `crontab' (GID 101) ...
+#7 26.98 Done.
+#7 26.99 invoke-rc.d: could not determine current runlevel
+#7 27.00 invoke-rc.d: policy-rc.d denied execution of start.
+#7 DONE 27.1s
+
+#8 [3/5] WORKDIR /opt/provision
+#8 DONE 0.0s
+
+#9 [4/5] COPY provision.sh .
+#9 DONE 0.0s
+
+#10 [5/5] RUN chmod +x provision.sh
+#10 DONE 0.2s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 0.2s done
+#11 exporting manifest sha256:35d25f28690551eda75f6bbfe99a7bdd2b0f93f6dfdd7c309e527c051a82be08 0.0s done
+#11 exporting config sha256:8bdaff61d26d70834d5875042b304ed7a8f62fc22a993b026f26b6eb8abdc813 0.0s done
+#11 exporting attestation manifest sha256:afe42f13e2d19f51e69690e90a4479c8fa733a542323803129b17df608a1b1d0 0.0s done
+#11 exporting manifest list sha256:4411ef16ab8b2518cd70eff5bddb612f0ca1207f3223102bcc3c3361dcce4268 0.0s done
+#11 naming to docker.io/library/foodgo-custom-vm:latest done
+#11 unpacking to docker.io/library/foodgo-custom-vm:latest 0.1s done
+#11 DONE 0.3s

@@ -1,0 +1,32 @@
+Wed, Dec 16, 2026 11:00:53 PM
+=== A. baris "cron" dihapus, container sudah hidup >3 menit
+2026-12-16 14:57:30 - Provisioning dimulai - simulasi VM baru menyala
+2026-12-16 14:57:30 - Cron aktif, backup terjadwal tiap menit
+2026-12-16 14:57:30 - Backup selesai: backup-20261216-145730.tar.gz (164 byte)
+2026-12-16 14:57:30 - Provisioning selesai
+backup-20261216-145730.tar.gz
+
+=== B. blok penghapusan backup lama dihapus, backup dijalankan 5x
+2026-12-16 15:00:55 - Backup selesai: backup-20261216-150055.tar.gz (105 byte)
+2026-12-16 15:00:56 - Backup selesai: backup-20261216-150056.tar.gz (105 byte)
+2026-12-16 15:00:57 - Backup selesai: backup-20261216-150057.tar.gz (105 byte)
+2026-12-16 15:00:58 - Backup selesai: backup-20261216-150058.tar.gz (105 byte)
+2026-12-16 15:00:59 - Backup selesai: backup-20261216-150059.tar.gz (105 byte)
+jumlah file: 5
+
+=== B2. pembanding: script asli, backup dijalankan 5x
+2026-12-16 15:01:01 - Backup selesai: backup-20261216-150101.tar.gz (103 byte)
+2026-12-16 15:01:02 - Backup selesai: backup-20261216-150102.tar.gz (103 byte)
+2026-12-16 15:01:03 - Backup selesai: backup-20261216-150103.tar.gz (103 byte)
+2026-12-16 15:01:04 - Backup selesai: backup-20261216-150104.tar.gz (103 byte)
+2026-12-16 15:01:04 - Backup lama dihapus: backup-20261216-150101.tar.gz
+2026-12-16 15:01:05 - Backup selesai: backup-20261216-150105.tar.gz (103 byte)
+2026-12-16 15:01:05 - Backup lama dihapus: backup-20261216-150102.tar.gz
+jumlah file: 3
+
+=== C. baris "exec tail ..." dihapus
+2026-12-16 15:01:07 - Provisioning dimulai - simulasi VM baru menyala
+2026-12-16 15:01:07 - Cron aktif, backup terjadwal tiap menit
+2026-12-16 15:01:07 - Backup selesai: backup-20261216-150107.tar.gz (165 byte)
+2026-12-16 15:01:07 - Provisioning selesai
+x_tail: Exited (0) Less than a second ago

@@ -3,25 +3,25 @@ Tugas 12 - Aplikasi Flask sederhana untuk dideploy ke platform PaaS.
 """
 
 import os
-import datetime
+from datetime import datetime, timedelta, timezone
+
 from flask import Flask, jsonify
 
 app = Flask(__name__)
 
-NAMA_KELOMPOK = "TODO: isi nama kelompok kalian"
+NAMA_KELOMPOK = "Kelompok 5"
+WIB = timezone(timedelta(hours=7))  # server PaaS umumnya memakai UTC
 
 
 @app.route("/")
 def index():
-    # TODO 1: kembalikan response yang menampilkan NAMA_KELOMPOK dan
-    # waktu server saat ini (datetime.datetime.now()).
-    return f"TODO: tampilkan info kelompok - {NAMA_KELOMPOK}"
+    waktu = datetime.now(WIB).strftime("%d-%m-%Y %H:%M:%S WIB")
+    return f"<h1>FoodGo - {NAMA_KELOMPOK}</h1><p>Waktu server: {waktu}</p>"
 
 
 @app.route("/health")
 def health():
-    # TODO 2: kembalikan JSON status sehat, mis. {"status": "ok", "timestamp": ...}
-    return jsonify({"status": "TODO"})
+    return jsonify({"status": "ok", "timestamp": datetime.now(WIB).isoformat()})
 
 
 if __name__ == "__main__":

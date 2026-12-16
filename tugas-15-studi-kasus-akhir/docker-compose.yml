@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   rabbitmq:
     image: rabbitmq:3-management
@@ -11,7 +9,8 @@ services:
       RABBITMQ_DEFAULT_PASS: guest
 
   minio:
-    image: minio/minio
+    # Image resmi minio/minio ditarik dari Docker Hub (September 2026), ini build MinIO oleh Chainguard.
+    image: cgr.dev/chainguard/minio:latest
     ports:
       - "9000:9000"    # API S3-compatible
       - "9001:9001"    # Dashboard web

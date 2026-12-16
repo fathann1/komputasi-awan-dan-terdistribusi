@@ -52,3 +52,35 @@ tugas-13-saas-twelve-factor/
 Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — lihat [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Boleh bertanya ke AI daftar 12 faktor secara umum untuk orientasi; **tidak boleh** meminta AI menemukan pelanggaran di `bad_app.py` atau menuliskan isi `fixed_app.py` untuk kalian. Catat pemakaian AI di "Log Penggunaan AI" pada `JURNAL.md`.
 
 - `AUDIT-TEMPLATE.md` wajib menjelaskan **kenapa** menyimpan config di environment variable lebih baik daripada hardcoded — termasuk skenario konkret yang bisa gagal jika prinsip ini dilanggar (mis. kredensial ter-commit ke repo publik — akan dibahas lebih dalam di Tugas 14).
+
+---
+
+## Ringkasan Hasil Audit Kelompok 5
+
+Laporan lengkap ada di [`AUDIT-TEMPLATE.md`](AUDIT-TEMPLATE.md).
+
+| Faktor | Pelanggaran di `bad_app.py` | Perbaikan |
+|---|---|---|
+| I. Codebase | Nilai khusus satu lingkungan di dalam kode, sehingga tiap deploy harus mengedit kode | Satu kode untuk semua lingkungan |
+| II. Dependencies | `requests` dipakai tanpa dideklarasikan | `requirements.txt` terkunci, termasuk dependency turunan |
+| III. Config | Password database, kunci `sk_live_`, URL gateway, dan path log hardcoded. Password juga dicetak ke log | Environment variable, berhenti jika belum di-set, log ke stdout |
+
+Hasil uji di container bersih (`bukti/01_sebelum_dan_sesudah.txt`, screenshot `bukti/01_sebelum_bad_app.png` dan `bukti/02_sesudah_fixed_app.png`):
+
+| Uji | Hasil |
+|---|---|
+| `bad_app.py` tanpa persiapan | Gagal: `ModuleNotFoundError` |
+| `bad_app.py` setelah `requests` dipasang manual | Gagal: path laptop developer tidak ada, dan password sudah terlanjur tercetak |
+| `fixed_app.py` tanpa config | Berhenti dengan pesan yang menyebut variabel yang kurang |
+| `fixed_app.py` dengan config | Berjalan |
+| Kirim notifikasi ke gateway tiruan | Status 200, hanya `PAYMENT_API_URL` yang diubah |
+
+**Kaitan dengan SaaS:** penyedia SaaS menjalankan satu aplikasi di banyak lingkungan dan melakukan deploy berkali-kali sehari. Jika setiap lingkungan membutuhkan kode yang sedikit berbeda, kesalahan "jalan di laptop saya" akan berulang di setiap deploy.
+
+```bash
+cd app
+pip install -r requirements.txt
+cp .env.example .env            # lalu isi nilainya
+docker run --rm --env-file .env -v "${PWD}:/app" -w /app python:3.12-slim \
+  sh -c "pip install -q -r requirements.txt && python fixed_app.py"
+```
