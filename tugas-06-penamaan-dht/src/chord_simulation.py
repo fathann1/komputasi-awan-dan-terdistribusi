@@ -1,104 +1,179 @@
-"""
-Tugas 6 - Simulasi Chord DHT (single-process, tanpa jaringan sungguhan)
+"""Simulasi Chord DHT (single-process): memetakan ID Kurir -> alamat IP terkini.
 
-Fungsi hashing & struktur data ring sudah disediakan.
-Lengkapi TODO untuk lookup(), join(), dan leave().
+Ruang ID: m = 8 bit (0-255). Node dan ID Kurir di-hash dengan SHA-1 ke ruang yang sama.
 """
-
 import hashlib
 
-M_BITS = 8               # ruang identifier 0..255 (disederhanakan dari Chord asli yang pakai 160-bit)
-RING_SIZE = 2 ** M_BITS
+M = 8
+RUANG = 2 ** M  # 256
 
 
-def hash_id(key: str) -> int:
-    """Hash string (ID node atau ID kurir) ke ruang identifier 0..RING_SIZE-1."""
-    digest = hashlib.sha1(key.encode()).digest()
-    return int.from_bytes(digest, "big") % RING_SIZE
+def hash_id(teks):
+    return int(hashlib.sha1(teks.encode()).hexdigest(), 16) % RUANG
+
+
+def di_antara(x, a, b):
+    """True jika x berada di interval (a, b] pada ring (memperhitungkan wrap-around 255 -> 0)."""
+    if a < b:
+        return a < x <= b
+    return x > a or x <= b  # interval melewati 0, atau a == b (ring berisi 1 node)
+
+
+class Node:
+    def __init__(self, nama):
+        self.nama = nama
+        self.id = hash_id(nama)
+        self.successor = self
+        self.predecessor = self
+        self.finger = []  # finger[i] = successor(id + 2^i)
+        self.data = {}    # ID Kurir -> IP
+
+    def __repr__(self):
+        return f"{self.nama}({self.id})"
 
 
 class ChordRing:
     def __init__(self):
-        # node_id (hasil hash) -> alamat IP node tersebut
-        self.nodes: dict[int, str] = {}
-        # key kurir (hasil hash) -> IP kurir yang disimpan node yang bertanggung jawab
-        self.data: dict[int, tuple[str, str]] = {}  # hash -> (kurir_id, ip_kurir)
+        self.nodes = []  # hanya untuk membangun finger table & mencetak; lookup tidak memakainya
 
-    def join(self, node_name: str, node_ip: str):
-        """Tambahkan node baru ke ring. Pindahkan data yang seharusnya
-        menjadi tanggung jawab node baru ini dari successor lamanya."""
-        node_id = hash_id(node_name)
+    # ---------- struktur ring ----------
+    def _perbarui_ring(self):
+        """Urutkan node, sambungkan successor/predecessor, lalu hitung ulang finger table semua node."""
+        self.nodes.sort(key=lambda n: n.id)
+        for i, n in enumerate(self.nodes):
+            n.successor = self.nodes[(i + 1) % len(self.nodes)]
+            n.predecessor = self.nodes[i - 1]
+        for n in self.nodes:
+            n.finger = [self._successor_dari_id((n.id + 2 ** i) % RUANG) for i in range(M)]
 
-        # TODO 1: tambahkan node_id -> node_ip ke self.nodes.
-        # TODO 2: cari successor LAMA dari node_id ini (successor sebelum node
-        # baru bergabung, gunakan find_successor() dengan node_id INI dikecualikan
-        # dulu dari self.nodes saat mencari).
-        # TODO 3: pindahkan semua key di self.data yang seharusnya menjadi
-        # tanggung jawab node baru (key dengan hash <= node_id, tapi masih
-        # dipegang oleh successor lama) ke bawah tanggung jawab node baru.
-        # (Untuk simulasi sederhana, cukup print log siapa mengambil alih apa -
-        # tidak perlu benar-benar memindahkan struktur data kompleks.)
-        print(f"[TODO] Node '{node_name}' (id={node_id}) bergabung, alamat {node_ip}")
+    def _successor_dari_id(self, k):
+        # dipakai hanya saat membangun finger table (pengganti protokol stabilisasi Chord)
+        return next((n for n in self.nodes if n.id >= k), self.nodes[0])
 
-    def leave(self, node_name: str):
-        """Keluarkan sebuah node dari ring. Data yang dipegangnya harus
-        berpindah ke successor-nya."""
-        node_id = hash_id(node_name)
+    # ---------- lookup ala Chord ----------
+    def find_successor(self, mulai, key_id, jejak):
+        """Cari node yang bertanggung jawab atas key_id, berpindah antar node lewat finger table."""
+        node = mulai
+        jejak.append(node)
+        while not di_antara(key_id, node.id, node.successor.id):
+            node = self._finger_terdekat(node, key_id)
+            jejak.append(node)
+        return node.successor
 
-        # TODO 4: hapus node_id dari self.nodes.
-        # TODO 5: cari successor BARU untuk tiap key yang tadinya dipegang
-        # node ini, pindahkan ke successor tersebut.
-        print(f"[TODO] Node '{node_name}' (id={node_id}) keluar dari ring")
+    def _finger_terdekat(self, node, key_id):
+        """Finger paling jauh yang masih sebelum key_id (melompat sejauh mungkin tanpa melewati key)."""
+        for f in reversed(node.finger):
+            if di_antara(f.id, node.id, key_id) and f.id != key_id:
+                return f
+        return node.successor
 
-    def find_successor(self, key_hash: int) -> int:
-        """Cari node_id dengan nilai hash TERKECIL yang >= key_hash
-        (successor menurut aturan Chord). Jika tidak ada, wrap-around
-        ke node dengan hash terkecil di ring (karena ring melingkar)."""
-        # TODO 6: implementasikan logika successor di atas menggunakan
-        # self.nodes.keys(). Kembalikan node_id (bukan IP).
-        pass
+    def lookup(self, kurir_id, mulai=None):
+        key = hash_id(kurir_id)
+        mulai = mulai or self.nodes[0]
+        jejak = []
+        penanggung_jawab = self.find_successor(mulai, key, jejak)
+        if penanggung_jawab not in jejak:
+            jejak.append(penanggung_jawab)
+        return penanggung_jawab, penanggung_jawab.data.get(kurir_id), jejak
 
-    def register_kurir(self, kurir_id: str, ip_kurir: str):
-        """Simpan mapping ID Kurir -> IP di node yang bertanggung jawab."""
-        key_hash = hash_id(kurir_id)
-        # TODO 7: panggil find_successor(key_hash) untuk menentukan node
-        # penanggung jawab, lalu simpan (kurir_id, ip_kurir) ke self.data[key_hash].
-        pass
+    def simpan(self, kurir_id, ip):
+        node, _, _ = self.lookup(kurir_id)
+        node.data[kurir_id] = ip
+        return node
 
-    def lookup(self, kurir_id: str) -> str | None:
-        """Cari alamat IP terkini untuk sebuah ID Kurir."""
-        key_hash = hash_id(kurir_id)
-        # TODO 8: gunakan find_successor(key_hash) untuk menemukan node
-        # penanggung jawab, lalu kembalikan ip_kurir dari self.data jika ada.
-        pass
+    # ---------- perubahan topologi ----------
+    def join(self, nama):
+        baru = Node(nama)
+        self.nodes.append(baru)
+        self._perbarui_ring()
+        # key di interval (predecessor, baru] sekarang milik node baru: ambil dari successor-nya
+        lama = baru.successor
+        pindah = {k: ip for k, ip in lama.data.items() if di_antara(hash_id(k), baru.predecessor.id, baru.id)}
+        for k in pindah:
+            del lama.data[k]
+        baru.data.update(pindah)
+        return baru, lama, pindah
+
+    def leave(self, nama):
+        keluar = next(n for n in self.nodes if n.nama == nama)
+        penerus = keluar.successor
+        penerus.data.update(keluar.data)  # semua key node yang keluar diserahkan ke successor-nya
+        pindah = dict(keluar.data)
+        self.nodes.remove(keluar)
+        self._perbarui_ring()
+        return keluar, penerus, pindah
+
+    # ---------- tampilan ----------
+    def cetak_ring(self, judul):
+        print(f"\n=== {judul} ===")
+        for n in self.nodes:
+            isi = ", ".join(f"{k}(h={hash_id(k)})" for k in sorted(n.data, key=hash_id)) or "-"
+            print(f"  {n.nama:<8} id={n.id:>3}  tanggung jawab ({n.predecessor.id}, {n.id}]  -> {isi}")
+
+
+def cetak_lookup(ring, kurir_id, mulai=None):
+    node, ip, jejak = ring.lookup(kurir_id, mulai)
+    rute = " -> ".join(map(repr, jejak))
+    print(f"  lookup({kurir_id}) hash={hash_id(kurir_id)}: {rute}  => disimpan di {node}, IP {ip}")
 
 
 def main():
     ring = ChordRing()
+    for nama in ["Node-A", "Node-B", "Node-C", "Node-D", "Node-E"]:
+        ring.nodes.append(Node(nama))
+    ring._perbarui_ring()
 
-    # Skenario awal: 4 node bergabung
-    ring.join("node-jakarta-1", "10.0.0.1")
-    ring.join("node-jakarta-2", "10.0.0.2")
-    ring.join("node-bandung-1", "10.0.0.3")
-    ring.join("node-surabaya-1", "10.0.0.4")
+    kurir = {
+        "KURIR-001": "10.0.1.15",
+        "KURIR-002": "10.0.2.33",
+        "KURIR-003": "10.0.3.7",
+        "KURIR-004": "10.0.4.21",
+        "KURIR-005": "10.0.5.9",
+        "KURIR-006": "10.0.6.44",
+        "KURIR-007": "10.0.7.12",
+        "KURIR-008": "10.0.8.30",
+    }
+    for kid, ip in kurir.items():
+        ring.simpan(kid, ip)
 
-    # Daftarkan beberapa kurir
-    ring.register_kurir("kurir-001", "192.168.1.10")
-    ring.register_kurir("kurir-002", "192.168.1.11")
-    ring.register_kurir("kurir-003", "192.168.1.12")
+    ring.cetak_ring("Ring awal (m=8, ruang ID 0-255)")
+    print("\nFinger table Node-A (finger[i] = successor(id + 2^i)):")
+    a = ring.nodes[[n.nama for n in ring.nodes].index("Node-A")]
+    for i, f in enumerate(a.finger):
+        print(f"  i={i}  start={(a.id + 2 ** i) % RUANG:>3}  -> {f}")
 
-    print("\n--- Lookup sebelum perubahan topologi ---")
-    print("kurir-001 ->", ring.lookup("kurir-001"))
-    print("kurir-002 ->", ring.lookup("kurir-002"))
+    print("\nLookup (dimulai dari node dengan ID terkecil):")
+    for kid in kurir:
+        cetak_lookup(ring, kid)
 
-    print("\n--- Node baru bergabung ---")
-    ring.join("node-medan-1", "10.0.0.5")
-    print("kurir-001 ->", ring.lookup("kurir-001"))
+    print("\n=== IP kurir berubah: KURIR-003 pindah jaringan ===")
+    node = ring.simpan("KURIR-003", "172.16.9.88")
+    print(f"  update cukup ke node penanggung jawab {node}, node lain tidak perlu tahu")
+    cetak_lookup(ring, "KURIR-003")
 
-    print("\n--- Sebuah node keluar ---")
-    ring.leave("node-jakarta-1")
-    print("kurir-001 ->", ring.lookup("kurir-001"))
-    print("kurir-002 ->", ring.lookup("kurir-002"))
+    print("\n=== JOIN: Node-N bergabung ===")
+    baru, lama, pindah = ring.join("Node-N")
+    print(f"  {baru} masuk di antara {baru.predecessor} dan {lama}")
+    print(f"  key yang pindah dari {lama} ke {baru}: {list(pindah) or 'tidak ada'}")
+    ring.cetak_ring("Ring setelah Node-N join")
+    for kid in pindah:
+        cetak_lookup(ring, kid)
+
+    print("\n=== LEAVE: Node-E keluar ===")
+    keluar, penerus, pindah = ring.leave("Node-E")
+    print(f"  {keluar} keluar, seluruh key-nya diambil alih successor-nya {penerus}")
+    print(f"  key yang pindah: {list(pindah) or 'tidak ada'}")
+    ring.cetak_ring("Ring setelah Node-E leave")
+    for kid in pindah:
+        cetak_lookup(ring, kid)
+
+    # self-check: setiap kurir disimpan tepat di successor dari hash-nya, dan IP-nya tidak hilang
+    for kid in kurir:
+        h = hash_id(kid)
+        node, ip, _ = ring.lookup(kid)
+        assert node is ring._successor_dari_id(h), kid
+        assert ip is not None, kid
+    print("\nSelf-check: semua kurir tersimpan di successor yang benar dan tidak ada IP yang hilang.")
 
 
 if __name__ == "__main__":

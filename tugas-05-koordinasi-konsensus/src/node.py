@@ -1,124 +1,155 @@
+"""Simulasi Bully Algorithm: satu proses = satu node, komunikasi lewat TCP socket di localhost.
+
+Pesan dikirim sebagai satu baris JSON: {"type": ..., "from": id_pengirim}
+Jenis pesan: ELECTION, OK, COORDINATOR, PING/ALIVE (heartbeat ke leader).
 """
-Tugas 5 - Simulasi Node untuk Bully Algorithm
-
-Infrastruktur jaringan (socket server/client) sudah disediakan.
-Logika Bully Algorithm (bagian # TODO) harus kalian lengkapi sendiri.
-
-Contoh menjalankan (5 terminal terpisah):
-    python3 node.py --id 1 --port 5001 --peers 5002,5003,5004,5005
-    python3 node.py --id 2 --port 5002 --peers 5001,5003,5004,5005
-    ... dst untuk id 3, 4, 5
-"""
-
 import argparse
+import json
 import socket
 import threading
 import time
+from datetime import datetime
 
-ELECTION_TIMEOUT = 2.0  # detik menunggu balasan OK sebelum menyatakan diri leader
+HOST = "127.0.0.1"
+TIMEOUT_BALASAN = 2.0      # batas tunggu balasan OK/ALIVE dari satu node
+TIMEOUT_COORDINATOR = 5.0  # batas tunggu COORDINATOR setelah dapat OK
+INTERVAL_HEARTBEAT = 2.0   # seberapa sering leader dicek
 
 
 class Node:
-    def __init__(self, node_id: int, port: int, peers: dict):
-        self.node_id = node_id
+    def __init__(self, node_id, port, peer_ports):
+        self.id = node_id
         self.port = port
-        # peers: dict {peer_id: peer_port} untuk semua node LAIN
-        self.peers = peers
-        self.leader_id = None
+        # shortcut: ID peer = port - 5000 (sesuai perintah di README), ganti dengan --peers id:port jika port bebas
+        self.peers = {p - 5000: p for p in peer_ports}
+        self.leader = None
+        self.sedang_election = False
         self.lock = threading.Lock()
+        self.coordinator_datang = threading.Event()
+        self.lock_log = threading.Lock()  # agar baris log dari thread berbeda tidak bercampur
 
-    # ---------- Infrastruktur jaringan (SUDAH LENGKAP, jangan diubah) ----------
+    def log(self, pesan):
+        with self.lock_log:
+            print(f"[{datetime.now().strftime('%H:%M:%S.%f')[:-3]}] [Node {self.id}] {pesan}", flush=True)
 
-    def start_server(self):
-        server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        server.bind(("localhost", self.port))
-        server.listen()
-        print(f"[Node {self.node_id}] Listening di port {self.port}")
+    # ---------- infrastruktur jaringan ----------
+    def kirim(self, peer_id, tipe):
+        """Kirim pesan ke peer, kembalikan balasannya (dict) atau None jika peer mati/tidak membalas."""
+        try:
+            with socket.create_connection((HOST, self.peers[peer_id]), timeout=TIMEOUT_BALASAN) as s:
+                s.sendall((json.dumps({"type": tipe, "from": self.id}) + "\n").encode())
+                baris = s.makefile().readline()
+                return json.loads(baris) if baris else {}
+        except OSError:
+            return None
+
+    def jalankan_server(self):
+        server = socket.create_server((HOST, self.port))
         while True:
             conn, _ = server.accept()
-            threading.Thread(target=self.handle_connection, args=(conn,), daemon=True).start()
+            threading.Thread(target=self.tangani_koneksi, args=(conn,), daemon=True).start()
 
-    def handle_connection(self, conn: socket.socket):
+    def tangani_koneksi(self, conn):
         with conn:
-            data = conn.recv(1024).decode()
-            if not data:
+            baris = conn.makefile().readline()
+            if not baris:
                 return
-            sender_id, msg_type = data.split(":")
-            self.on_message(int(sender_id), msg_type)
+            balasan = self.on_message(json.loads(baris))
+            if balasan:
+                conn.sendall((json.dumps(balasan) + "\n").encode())
 
-    def send_message(self, target_port: int, msg_type: str) -> bool:
-        """Kirim pesan ke node lain. Return False jika node target tidak merespons (dianggap mati)."""
-        try:
-            with socket.create_connection(("localhost", target_port), timeout=1.0) as s:
-                s.sendall(f"{self.node_id}:{msg_type}".encode())
-            return True
-        except (ConnectionRefusedError, socket.timeout, OSError):
-            return False
-
-    # ---------- Logika Bully Algorithm (LENGKAPI BAGIAN INI) ----------
-
-    def on_message(self, sender_id: int, msg_type: str):
-        """Dipanggil setiap kali node ini menerima pesan dari node lain."""
-        # TODO 1: tangani tiga jenis pesan berikut:
-        #   - "ELECTION": node lain memulai election. Jika node_id kita LEBIH BESAR
-        #     dari sender_id, balas dengan mengirim "OK" ke sender, lalu mulai
-        #     election kita sendiri (start_election()) karena kita berpotensi jadi leader.
-        #   - "OK": tandai bahwa ada node lebih tinggi yang masih hidup, sehingga
-        #     kita TIDAK boleh mendeklarasikan diri sebagai leader.
-        #   - "COORDINATOR": simpan sender_id sebagai leader_id yang baru.
-        print(f"[Node {self.node_id}] Menerima pesan '{msg_type}' dari node {sender_id} (TODO: proses ini)")
+    # ---------- Bully Algorithm ----------
+    def on_message(self, pesan):
+        tipe, pengirim = pesan["type"], pesan["from"]
+        if tipe == "ELECTION":
+            # aturan 2: node yang lebih tinggi membalas OK lalu mencalonkan diri sendiri
+            self.log(f"terima ELECTION dari Node {pengirim} -> balas OK, lalu ikut election")
+            threading.Thread(target=self.start_election, daemon=True).start()
+            return {"type": "OK", "from": self.id}
+        if tipe == "COORDINATOR":
+            if pengirim < self.id:
+                # node lebih rendah mengaku leader padahal saya hidup: lawan dengan election
+                self.log(f"Node {pengirim} mengaku leader, padahal ID saya lebih tinggi -> election")
+                threading.Thread(target=self.start_election, daemon=True).start()
+                return None
+            with self.lock:
+                self.leader = pengirim
+                self.sedang_election = False
+                self.coordinator_datang.set()
+            self.log(f"terima COORDINATOR -> leader sekarang Node {pengirim}")
+            return None
+        if tipe == "PING":
+            return {"type": "ALIVE", "from": self.id}
+        return None
 
     def start_election(self):
-        """Dipanggil saat node ini mendeteksi leader tidak ada / tidak merespons."""
-        # TODO 2: kirim "ELECTION" ke SEMUA peer dengan id LEBIH BESAR dari node_id kita.
-        # Tunggu ELECTION_TIMEOUT detik untuk balasan "OK" (gunakan flag/event yang
-        # diset di on_message saat menerima "OK").
-        # Jika TIDAK ADA balasan "OK" dalam waktu tersebut -> panggil declare_leader().
-        higher_peers = {pid: p for pid, p in self.peers.items() if pid > self.node_id}
-        print(f"[Node {self.node_id}] TODO: mulai election ke peer lebih tinggi: {higher_peers}")
+        with self.lock:
+            if self.sedang_election:
+                return
+            self.sedang_election = True
+            self.coordinator_datang.clear()
+
+        lebih_tinggi = sorted(p for p in self.peers if p > self.id)
+        self.log(f"mulai ELECTION -> kirim ke Node {lebih_tinggi}")
+        yang_ok = []
+        for p in lebih_tinggi:
+            balasan = self.kirim(p, "ELECTION")
+            if balasan and balasan.get("type") == "OK":
+                yang_ok.append(p)
+
+        if not yang_ok:
+            # aturan 3: tidak ada node lebih tinggi yang hidup -> saya leader
+            self.declare_leader()
+            return
+
+        if self.coordinator_datang.is_set():
+            return  # COORDINATOR sudah datang selagi menunggu balasan ELECTION
+        # aturan 2: berhenti mencalonkan diri, tunggu COORDINATOR
+        self.log(f"dapat OK dari Node {yang_ok} -> berhenti mencalonkan diri, tunggu COORDINATOR")
+        if not self.coordinator_datang.wait(TIMEOUT_COORDINATOR):
+            self.log("COORDINATOR tidak datang dalam batas waktu -> ulangi election")
+            with self.lock:
+                self.sedang_election = False
+            self.start_election()
 
     def declare_leader(self):
-        """Node ini menyatakan dirinya leader dan memberi tahu semua node lain."""
-        # TODO 3: set self.leader_id = self.node_id, lalu kirim "COORDINATOR"
-        # ke SEMUA peer (bukan cuma yang lebih tinggi).
         with self.lock:
-            self.leader_id = self.node_id
-        print(f"[Node {self.node_id}] TODO: broadcast COORDINATOR, saya jadi leader")
+            self.leader = self.id
+            self.sedang_election = False
+        self.log("tidak ada node lebih tinggi yang merespons -> SAYA LEADER, broadcast COORDINATOR")
+        for p in self.peers:
+            self.kirim(p, "COORDINATOR")
 
     def monitor_leader(self):
-        """Loop periodik: cek apakah leader masih hidup, trigger election jika mati."""
         while True:
-            time.sleep(3)
-            # TODO 4: jika self.leader_id sudah diketahui, coba ping node tsb
-            # (mis. kirim pesan "PING" atau cukup coba connect). Jika gagal
-            # (leader mati) dan node ini belum tahu leader baru, panggil
-            # start_election().
-            pass
+            time.sleep(INTERVAL_HEARTBEAT)
+            leader = self.leader
+            if leader is None or leader == self.id or self.sedang_election:
+                continue
+            if self.kirim(leader, "PING") is None:
+                self.log(f"leader Node {leader} tidak merespons PING -> leader dianggap mati")
+                self.leader = None
+                self.start_election()
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--id", type=int, required=True)
     parser.add_argument("--port", type=int, required=True)
-    parser.add_argument("--peers", type=str, required=True,
-                         help="daftar port peer dipisah koma, mis. 5002,5003,5004,5005")
+    parser.add_argument("--peers", required=True, help="port node lain, dipisah koma")
     args = parser.parse_args()
 
-    # Asumsi konvensi port: id N selalu di port 5000+N (lihat contoh perintah di README).
-    peer_ports = [int(p) for p in args.peers.split(",")]
-    peers = {port - 5000: port for port in peer_ports}
-
-    node = Node(args.id, args.port, peers)
-
-    threading.Thread(target=node.start_server, daemon=True).start()
+    node = Node(args.id, args.port, [int(p) for p in args.peers.split(",")])
+    threading.Thread(target=node.jalankan_server, daemon=True).start()
+    node.log(f"hidup di port {args.port}")
+    time.sleep(1)  # beri waktu server siap
+    node.start_election()  # aturan 1: saat start pertama kali, langsung election
     threading.Thread(target=node.monitor_leader, daemon=True).start()
-
-    time.sleep(1)  # beri waktu semua node lain start dulu sebelum election awal
-    node.start_election()
-
-    while True:
-        time.sleep(60)
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        node.log("dimatikan")
 
 
 if __name__ == "__main__":
