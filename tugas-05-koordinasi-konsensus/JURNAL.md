@@ -1,28 +1,6 @@
 # Jurnal Proses — Tugas 5
 
-## [diskusi 1] — Memahami Bully Algorithm dan pembagian tugas
-- Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka / online]**
-- Poin diskusi:
-  - Masalah FoodGo: urutan pesanan berbeda antar server karena jam tidak sinkron, dan pesanan bisa diproses ganda. Solusinya, satu node menjadi leader yang mengelola antrean pusat.
-  - Membandingkan Bully dan Raft: Bully lebih sederhana untuk disimulasikan, sedangkan Raft lebih aman untuk produksi. Tugas ini meminta Bully.
-  - Skeleton `src/node.py` tidak ada di repo, sehingga bagian jaringan (socket, kirim/terima pesan) juga harus dibuat sendiri.
-- Pembagian tugas:
-  - **Gusti Rifan** → infrastruktur socket (`kirim`, `jalankan_server`).
-  - **[nama]** → `on_message` dan `start_election`.
-  - **[nama]** → `declare_leader` dan `monitor_leader`.
-  - **[nama]** → pengujian 2 skenario, bukti, dan analisis README.
 
-## Implementasi Bully
-- Format pesan: satu baris JSON `{"type", "from"}` per koneksi TCP. Pengirim menunggu satu baris balasan, sehingga `OK` dan `ALIVE` bisa langsung dibaca sebagai balasan.
-- Deteksi leader mati memakai heartbeat: setiap 2 detik node mengirim `PING` ke leader. Jika tidak ada balasan, election dimulai.
-- Kendala yang ditemui saat pengujian:
-
-| Kendala | Penyebab | Solusi |
-|---|---|---|
-| Baris log dari node yang sama tercampur dalam satu baris | Beberapa thread (server dan election) mencetak bersamaan | Fungsi `log` diberi lock sendiri |
-| Node mencatat "tunggu COORDINATOR" padahal COORDINATOR sudah diterima | Di Windows, koneksi ke port node yang sudah mati butuh ±2 s sebelum gagal. Selama itu, COORDINATOR dari leader baru sudah datang | Setelah selesai mengirim ELECTION, node mengecek dulu apakah COORDINATOR sudah datang |
-| **[isi kendala lain yang ditemui kelompok]** | **[...]** | **[...]** |
 
 ## Skenario 1: Start normal
 - Node 1–5 dinyalakan berurutan dengan jeda 0,3 detik.
@@ -56,8 +34,6 @@
 * **Muhammad Rajwa Al Fathan Koessaputra mengomentari bagian Gusti Rifan (infrastruktur socket):**
   Format pesan satu baris JSON {"type", "from"} per koneksi sederhana dan mudah dibaca. Pengirim yang menunggu satu baris balasan juga membuat OK dan ALIVE langsung bisa dipakai sebagai respons tanpa mekanisme tambahan. Penambahan lock pada fungsi log menyelesaikan masalah baris log yang tercampur antar thread, dan itu terlihat dari log gabungan yang rapi. Saran: timeout koneksi ke node yang mati (±2 s di Windows) sebaiknya dibuat eksplisit dan lebih pendek, misalnya 0,5 s, supaya jeda tanpa leader di skenario 2 bisa berkurang.
 
-* **Gusti Rifan mengomentari bagian Gde Andika Ananta Putra (on_message & start_election):**
-  Alurnya sesuai aturan Bully: ELECTION dibalas OK lalu node ikut election, dan COORDINATOR dari node ber-ID lebih kecil memicu election baru. Pengecekan apakah COORDINATOR sudah datang sebelum masuk mode menunggu menyelesaikan kasus log "tunggu COORDINATOR" yang keliru. Saran: pada skenario 1 ada 11 ELECTION. Node bisa diberi penanda "election sedang berjalan" supaya tidak memulai election baru untuk setiap ELECTION yang masuk. Ini mengurangi pesan tanpa mengubah hasilnya.
 
 * **Gde Andika Ananta Putra mengomentari bagian Dyandra Alifyan Nugroho (declare_leader & monitor_leader):**
   declare_leader jelas: node mencatat dirinya sebagai leader lalu mem-broadcast COORDINATOR ke semua node. Heartbeat PING tiap 2 detik cukup masuk akal untuk simulasi dan hasilnya terlihat jelas di log skenario 2. Saran: monitor_leader sekarang menganggap leader mati setelah satu PING gagal. Di jaringan nyata ini bisa memicu election yang tidak perlu, jadi sebaiknya ada retry sekali sebelum menyatakan leader mati. Untuk simulasi localhost cara sekarang masih bisa diterima.
