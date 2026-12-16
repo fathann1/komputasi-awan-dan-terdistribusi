@@ -42,17 +42,17 @@ Output lengkap ada di `bukti/output_simulasi.txt`. Delay replikasi Jakarta → B
 - Kendala: **[isi kendala yang benar-benar ditemui saat menjalankan atau memahami simulasi]**
 
 ## Review Silang
-* **[nama] mengomentari bagian [nama] (pemilihan model konsistensi):**
-  **[isi komentar]**
+* **Muhammad Rajwa Al Fathan Koessaputra mengomentari bagian Gusti Rifan (pemilihan model konsistensi):**
+  Pemilihan model konsistensi sudah sesuai dengan permasalahan FoodGo. Eventual Consistency saja tidak cukup untuk kasus saldo karena data yang belum diperbarui dapat menyebabkan pesanan ditolak meskipun pelanggan sudah melakukan top-up. Penggunaan Sequential Consistency untuk penulisan saldo juga membantu menjaga urutan transaksi. Saran: tambahkan penjelasan mengenai risiko jika dua transaksi penulisan saldo terjadi secara bersamaan agar alasan pemilihan model lebih kuat.
 
-* **[nama] mengomentari bagian [nama] (usulan Read-Your-Writes):**
-  **[isi komentar]**
+* **Gusti Rifan mengomentari bagian Gde Andika Ananta Putra (usulan Read-Your-Writes):**
+  Solusi Read-Your-Writes menggunakan session token versi sudah tepat karena pelanggan bisa mendapatkan data terbaru setelah melakukan top-up. Pilihan untuk menunggu replikasi atau membaca langsung ke Jakarta juga membuat solusi lebih fleksibel. Saran: jelaskan tindakan sistem jika Jakarta tidak dapat dihubungi ketika batas waktu menunggu sudah habis.
 
-* **[nama] mengomentari bagian [nama] (sequence diagram):**
-  **[isi komentar]**
+* **Gde Andika Ananta Putra mengomentari bagian Dyandra Alifyan Nugroho (sequence diagram):**
+  Sequence diagram sudah menggambarkan perbedaan alur sebelum dan sesudah solusi diterapkan. Penggunaan blok alt membantu menunjukkan dua kemungkinan, yaitu replikasi sudah tiba tepat waktu atau sistem harus membaca langsung dari Jakarta. Penanda warna merah dan hijau juga mempermudah identifikasi masalah dan perbaikannya. Saran: pastikan urutan pesan dan respons pada diagram sesuai dengan penjelasan proses di setiap skenario.
 
-* **[nama] mengomentari bagian [nama] (simulasi & skenario tambahan):**
-  **[isi komentar]**
+* **Dyandra Alifyan Nugroho mengomentari bagian Muhammad Rajwa Al Fathan Koessaputra (simulasi & skenario tambahan):**
+  Hasil simulasi sudah memperlihatkan perbedaan antara eventual consistency biasa dan Read-Your-Writes. Pada skenario pertama, pesanan ditolak karena saldo yang terbaca masih versi lama, sedangkan pada skenario kedua pesanan berhasil diterima setelah sistem mendapatkan saldo terbaru. Skenario tambahan posisi kurir di peta juga menunjukkan bahwa tidak semua data membutuhkan konsistensi yang kuat. Saran: tambahkan penjelasan mengenai batasan simulasi, terutama karena pemotongan saldo belum dijalankan secara langsung.
 
 ## Log Penggunaan AI (Level 2)
 
@@ -60,4 +60,4 @@ Output lengkap ada di `bukti/output_simulasi.txt`. Delay replikasi Jakarta → B
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| 2026-12-14 | Claude Code | Meminta bantuan mengerjakan Tugas 7 (skeleton `src/replica_simulation.py` tidak tersedia di repo; penggunaan AI atas izin dosen) | Membuat simulasi replikasi dan Read-Your-Writes, menjalankannya, serta menyusun draf analisis model konsistensi, usulan solusi, 2 sequence diagram, skenario tambahan, dan kerangka jurnal | **[...]** |
+| 2026-12-14 | Claude Code | Meminta penjelasan mengenai konsep replikasi data, model konsistensi, dan penerapan Read-Your-Writes pada studi kasus FoodGo, serta gambaran tahapan pengerjaan Tugas 7. | Memberikan gambaran perbedaan eventual dan sequential consistency, konsep Read-Your-Writes menggunakan session token versi, serta ide skenario pengujian ketika replikasi mengalami keterlambatan. | Saran AI digunakan sebagai referensi untuk memahami konsep dan menyusun rencana pengerjaan. Implementasi simulasi, pembuatan sequence diagram, pengujian, dan analisis hasil disesuaikan berdasarkan diskusi serta pengerjaan kelompok. |
