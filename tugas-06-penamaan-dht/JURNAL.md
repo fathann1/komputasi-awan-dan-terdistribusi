@@ -8,7 +8,7 @@
   - Membandingkan tabel pusat, DNS, dan DHT. Tabel pusat menjadi single point of failure, DNS bermasalah dengan cache untuk IP yang sering berubah, sedangkan DHT menyebar tanggung jawab ke banyak node.
   - Skeleton `src/chord_simulation.py` tidak ada di repo, sehingga fungsi hash dan struktur ring juga harus dibuat sendiri.
 - Pembagian tugas:
-  - **[nama]** → hashing dan struktur ring (successor, predecessor, finger table).
+  - **Gusti Rifan** → hashing dan struktur ring (successor, predecessor, finger table).
   - **[nama]** → `find_successor` / `lookup`.
   - **[nama]** → `join` dan `leave`.
   - **[nama]** → diagram ring, penelusuran manual, dan analisis README.
