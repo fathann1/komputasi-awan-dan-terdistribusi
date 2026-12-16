@@ -101,7 +101,8 @@ Perilakunya sama seperti tanpa Docker: tanpa lock hasilnya salah dan berubah-uba
 
 ## Review Silang
 
-
+* **Muhammad Rajwa Al Fathan Koessaputra mengomentari bagian Gusti Rifan (implementasi thread):**
+  Pemisahan baca-proses-tulis dengan `sleep` 1 ms membuat race condition terlihat jelas, dan alasannya masuk akal karena mewakili waktu proses pesanan. Satu thread per pesanan juga sesuai dengan studi kasus. Saran: coba `ThreadPoolExecutor` dengan jumlah worker terbatas. Di server sungguhan, 1000 pesanan sebaiknya tidak membuat 1000 thread, dan ini tetap sejalan dengan tujuan menghemat resource.
 
 * **Gusti Rifan mengomentari bagian Gde Andika Ananta Putra (bukti race condition & lock):**
   Bukti sudah kuat: tiga kali run per skenario, angka tanpa lock berubah-ubah (7–8), dan penjelasan *lost update* tepat. Satu hal perlu diperjelas. Jurnal menyebut critical section sebaiknya sekecil mungkin, tetapi `with lock:` saat ini membungkus baca–proses–tulis termasuk `sleep`. Akibatnya semua thread berjalan bergiliran, dan waktu naik dari 0,013 s ke 0,16 s (kira-kira 100 × 1,6 ms). Jika `sleep` dipindah ke luar lock dan hanya `counter += 1` yang dikunci, hasil tetap 100 dan waktunya jauh lebih cepat. Itu bisa jadi perbandingan ketiga yang bagus. 
