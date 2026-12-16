@@ -2,24 +2,18 @@
 
 ## [diskusi 1] — Memahami kasus dan pembagian tugas
 - Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka / online]**
+- Media: **tatap muka**
 - Poin diskusi:
   - Masalah FoodGo: pelanggan top-up di Jakarta, lalu pesanan di Bandung ditolak karena replikasi lambat.
   - Menghubungkan dengan Tugas 2: arsitektur kita memang menerima data *eventually consistent* sebagai trade-off. Tugas ini menunjukkan kapan trade-off itu **tidak** boleh diterima.
   - Skeleton `src/replica_simulation.py` tidak ada di repo, sehingga simulasi dibuat dari awal.
 - Pembagian tugas:
-  - **[nama]** → analisis pemilihan model konsistensi.
+  - **Gusti Rifan** → analisis pemilihan model konsistensi.
   - **[nama]** → usulan solusi Read-Your-Writes.
   - **[nama]** → sequence diagram (tanpa solusi dan dengan solusi).
   - **[nama]** → simulasi dan skenario tambahan.
 
-## Diskusi pemilihan model konsistensi
-- Argumen yang dipertimbangkan:
-  - **Cukup eventual:** replikasi pada akhirnya sampai, jadi saldo juga akan benar. Argumen ini ditolak karena keputusan (menolak pesanan) sudah diambil **sebelum** data konsisten, dan keputusan itu tidak bisa dibatalkan begitu saja. Simulasi skenario 1 membuktikannya: replikasi tiba di t = 2 s, tetapi pesanan sudah ditolak di t = 0,5 s.
-  - **Sequential penuh:** aman, tetapi setiap baca saldo ikut menunggu replikasi antar kota, dan jika satu wilayah putus, semua baca berhenti. Terlalu mahal karena masalahnya hanya dialami pelanggan yang baru menulis.
-  - **Dipisah per operasi:** tulisan saldo diurutkan di satu home region (mencegah *double spending*), sedangkan baca memakai eventual + Read-Your-Writes.
-  - **[tulis argumen atau perdebatan lain yang muncul di kelompok]**
-- Kesimpulan akhir dan alasan: **tulisan saldo sequential per akun (home region), baca saldo eventual + Read-Your-Writes dengan session token versi.** Alasannya, kesalahan pada saldo berarti uang dan kepercayaan pelanggan, tetapi jaminan kuat hanya dibutuhkan oleh pelanggan yang baru menulis, sehingga biaya tunggu tidak dibebankan ke semua orang.
+
 
 ## [diskusi 2] — Sequence diagram dan skenario tambahan
 - Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
@@ -45,8 +39,7 @@ Output lengkap ada di `bukti/output_simulasi.txt`. Delay replikasi Jakarta → B
 * **Muhammad Rajwa Al Fathan Koessaputra mengomentari bagian Gusti Rifan (pemilihan model konsistensi):**
   Pemilihan model konsistensi sudah sesuai dengan permasalahan FoodGo. Eventual Consistency saja tidak cukup untuk kasus saldo karena data yang belum diperbarui dapat menyebabkan pesanan ditolak meskipun pelanggan sudah melakukan top-up. Penggunaan Sequential Consistency untuk penulisan saldo juga membantu menjaga urutan transaksi. Saran: tambahkan penjelasan mengenai risiko jika dua transaksi penulisan saldo terjadi secara bersamaan agar alasan pemilihan model lebih kuat.
 
-* **Gusti Rifan mengomentari bagian Gde Andika Ananta Putra (usulan Read-Your-Writes):**
-  Solusi Read-Your-Writes menggunakan session token versi sudah tepat karena pelanggan bisa mendapatkan data terbaru setelah melakukan top-up. Pilihan untuk menunggu replikasi atau membaca langsung ke Jakarta juga membuat solusi lebih fleksibel. Saran: jelaskan tindakan sistem jika Jakarta tidak dapat dihubungi ketika batas waktu menunggu sudah habis.
+
 
 * **Gde Andika Ananta Putra mengomentari bagian Dyandra Alifyan Nugroho (sequence diagram):**
   Sequence diagram sudah menggambarkan perbedaan alur sebelum dan sesudah solusi diterapkan. Penggunaan blok alt membantu menunjukkan dua kemungkinan, yaitu replikasi sudah tiba tepat waktu atau sistem harus membaca langsung dari Jakarta. Penanda warna merah dan hijau juga mempermudah identifikasi masalah dan perbaikannya. Saran: pastikan urutan pesan dan respons pada diagram sesuai dengan penjelasan proses di setiap skenario.
