@@ -1,17 +1,4 @@
-# Jurnal Proses — Tugas 6
 
-## [diskusi 1] — Memahami Chord dan pembagian tugas
-- Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka / online]**
-- Poin diskusi:
-  - Masalah FoodGo: IP kurir sering berubah, dan dibutuhkan pemetaan ID Kurir → IP tanpa server pusat.
-  - Membandingkan tabel pusat, DNS, dan DHT. Tabel pusat menjadi single point of failure, DNS bermasalah dengan cache untuk IP yang sering berubah, sedangkan DHT menyebar tanggung jawab ke banyak node.
-  - Skeleton `src/chord_simulation.py` tidak ada di repo, sehingga fungsi hash dan struktur ring juga harus dibuat sendiri.
-- Pembagian tugas:
-  - **Gusti Rifan** → hashing dan struktur ring (successor, predecessor, finger table).
-  - **[nama]** → `find_successor` / `lookup`.
-  - **[nama]** → `join` dan `leave`.
-  - **[nama]** → diagram ring, penelusuran manual, dan analisis README.
 
 ## Implementasi find_successor
 - Hal yang perlu diwaspadai, yaitu wrap-around: perbandingan interval biasa (`a < x <= b`) gagal untuk interval yang melewati 0. Contohnya, Node-A (40) bertanggung jawab atas (209, 40], yang mencakup 210–255 dan 0–40. Dengan perbandingan biasa, KURIR-002 (hash 6) tidak akan ditemukan pemiliknya. Karena itu dibuat fungsi `di_antara(x, a, b)` yang membedakan dua kasus. Jika `a < b`, interval normal. Jika tidak, interval melewati 0, sehingga `x > a or x <= b`. Fungsi ini dipakai di lookup, finger table, dan join.
@@ -48,8 +35,7 @@ Output lengkap ada di `bukti/output_simulasi.txt`.
 * **Muhammad Rajwa Al Fathan Koessaputra mengomentari bagian Gusti Rifan (hashing & struktur ring):**
   Penggunaan fungsi hash dan struktur ring sudah sesuai dengan konsep Chord. Pembagian successor, predecessor, dan finger table membantu setiap node mengetahui posisi node lain dalam jaringan. Penanganan wrap-around juga penting karena pencarian dalam ring tidak selalu berjalan secara berurutan dari ID kecil ke besar. Saran: tambahkan penjelasan atau contoh perhitungan hash agar proses pemetaan ID kurir dan node lebih mudah dipahami.
 
-* **Gusti Rifan mengomentari bagian Gde Andika Ananta Putra (lookup):**
-  Fungsi find_successor dan lookup sudah sesuai dengan tujuan Chord, yaitu menemukan node yang bertanggung jawab atas suatu key tanpa harus menggunakan server pusat. Penanganan interval yang melewati angka 0 juga sudah diperhatikan sehingga key tetap bisa ditemukan meskipun terjadi wrap-around. Saran: tambahkan pengujian lookup untuk beberapa key yang berada di dekat batas ring agar hasil pencarian semakin meyakinkan.
+
 
 * **Gde Andika Ananta Putra mengomentari bagian Dyandra Alifyan Nugroho (join & leave):**
   Proses join dan leave sudah menunjukkan bagaimana node dapat bergabung atau keluar dari ring tanpa harus mengatur ulang seluruh jaringan. Perpindahan key saat Node-N bergabung dan Node-E keluar juga terlihat dari hasil simulasi. Saran: tambahkan pengujian ketika beberapa node bergabung atau keluar secara berurutan untuk memastikan successor dan pembagian key tetap benar setelah perubahan struktur ring.
