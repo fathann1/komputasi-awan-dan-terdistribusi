@@ -11,7 +11,7 @@
   - **[nama]** → rekomendasi deployment model dan karakteristik NIST.
   - **[nama]** → service model per komponen.
   - **[nama]** → risiko dan mitigasi.
-  - **[nama]** → alternatif yang ditolak dan skenario tandingan.
+  - **Gusti Rifan** → alternatif yang ditolak dan skenario tandingan.
 
 ## Diskusi deployment model
 - Opsi yang dipertimbangkan:

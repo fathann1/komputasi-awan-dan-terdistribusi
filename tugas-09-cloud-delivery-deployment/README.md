@@ -102,22 +102,3 @@ Dari sudut pandang **bank atau kepolisian**, layanan verifikasi NIK terasa seper
 | **Kredensial satu instansi bocor** lalu dipakai menyedot data massal | Satu akun dukcapil daerah dapat menjadi pintu ke data seluruh penduduk. Biometrik yang bocor **tidak bisa diganti** seperti kata sandi | mTLS dan MFA per instansi, akses dibatasi per wilayah dan tujuan, kuota harian, alarm jika query melonjak, dan biometrik hanya dicocokkan di dalam private cloud (tidak pernah dikirim keluar) |
 | **Private cloud lumpuh** (ransomware atau bencana di satu pusat data) | Seluruh layanan yang bergantung pada NIK ikut berhenti | Dua pusat data milik negara di zona gempa berbeda, backup offline yang tidak bisa diubah, dan uji pemulihan berkala |
 
-### 4. Alternatif yang ditolak: Public Cloud murni
-Public cloud paling unggul dalam elastisitas, dan secara teknis mampu menahan lonjakan pemilu. Kami tetap menolaknya karena:
-1. **Kendali.** Kunci enkripsi bisa dipegang sendiri, tetapi hypervisor, perangkat keras, dan administrator fisik tetap milik penyedia. Penyedia asing juga dapat terikat hukum negara asalnya.
-2. **Dampak tidak dapat dibatalkan.** Kebocoran sidik jari dan wajah berlaku seumur hidup, sehingga penghematan biaya tidak sebanding.
-3. **Elastisitasnya tidak dibutuhkan di semua lapisan.** Yang melonjak tajam adalah pengunjung portal. Verifikasi NIK dari instansi dapat diukur dan diatur dengan kuota.
-
-**Private cloud murni** juga dipertimbangkan. Model ini aman, tetapi kapasitas harus dibeli untuk puncak lima tahunan dan menganggur di luar musim itu, dan serangan DDoS ke portal langsung mengenai infrastruktur inti. **Community cloud** (dipakai bersama antar-instansi) mendekati kebutuhan bagian privat, tetapi bank swasta juga pengguna sistem ini sehingga tidak semua pihak punya kewajiban hukum yang sama. Instansi lain kami perlakukan sebagai *konsumen API*, bukan pemilik bersama infrastruktur.
-
-### 5. Skenario tandingan
-**"Bagaimana jika instansi daerah tidak punya private cloud sendiri?"**
-Mereka memang tidak perlu. Private cloud dikelola terpusat, sedangkan daerah hanya memerlukan perangkat perekam dan koneksi VPN. Masalah sebenarnya adalah **koneksi putus**: kantor dukcapil di daerah terpencil tidak boleh berhenti merekam. Solusinya, hasil perekaman disimpan sementara dalam antrean terenkripsi di perangkat lokal, dikirim saat jaringan kembali, lalu dihapus setelah pusat mengonfirmasi penerimaan. Konsekuensinya, NIK baru belum bisa diverifikasi bank sampai sinkronisasi selesai. Kami menerima penundaan itu karena lebih aman daripada memberi daerah salinan database.
-
-**"Bagaimana jika lonjakan verifikasi melebihi kapasitas private cloud?"**
-Beban **tidak** dialihkan ke public cloud karena itu berarti memindahkan data. Sistem memprioritaskan berdasarkan jenis instansi: kepolisian dan dukcapil didahulukan, sedangkan KYC bank yang tidak mendesak masuk antrean asinkron.
-
-### Referensi
-- NIST SP 800-145, *The NIST Definition of Cloud Computing*.
-- UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.
-- PP No. 71 Tahun 2019 tentang Penyelenggaraan Sistem dan Transaksi Elektronik.
