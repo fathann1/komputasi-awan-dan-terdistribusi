@@ -92,6 +92,27 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 
 ## Laporan Akhir Kelompok 5
 
+### 1. Arsitektur final
+```mermaid
+flowchart LR
+    subgraph S["sensor_publisher.py (3 thread)"]
+        A[sensor-lampu-01]
+        B[sensor-udara-01]
+        C[sensor-parkir-01]
+    end
+    subgraph D["Docker Compose"]
+        Q[["RabbitMQ: queue data_sensor (durable)"]]
+        M[("MinIO: bucket smart-city-data")]
+    end
+    A & B & C -- "publish, pesan persistent" --> Q
+    Q -- "consume" --> P[consumer_to_storage.py]
+    P -- "1. put_object (API S3)" --> M
+    P -. "2. ack setelah tersimpan" .-> Q
+    M -.-> K[Dashboard kota, rencana]
+```
+
+Setiap data disimpan sebagai satu object, misalnya `sensor-udara-01/20261216-230812-929358.json`. Nama sensor menjadi awalan supaya data satu sensor mudah diambil.
+
 
 ### 2. Konsep terdistribusi: Message Queue (Tugas 4)
 **Mengapa message queue?** Sensor di lapangan tidak bisa menunggu. Kalau sensor menulis langsung ke storage, setiap kali storage mati data pada saat itu hilang. Dengan antrean, sensor cukup memastikan broker menerima pesan. Alternatif lain menjawab masalah berbeda: Bully memilih koordinator dan DHT membagi sensor ke gateway. Keduanya berguna saat gateway sudah banyak, sedangkan prototipe ini baru punya satu jalur.
