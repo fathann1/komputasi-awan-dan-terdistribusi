@@ -10,7 +10,7 @@
   - **[nama]** → Dockerfile.
   - **[nama]** → provision.sh.
   - **[nama]** → pengujian dan eksperimen hapus baris.
-  - **[nama]** → analisis IaaS, container vs VM, dan biaya.
+  - **Gusti Rifan** → analisis IaaS, container vs VM, dan biaya.
 
 ## Pemilihan skenario otomasi
 - Skenario dipilih: **backup otomatis terjadwal dengan cron**.
@@ -57,7 +57,7 @@ Output lengkap ada di `bukti/04_eksperimen_hapus_baris.txt`.
 * **[nama] mengomentari bagian [nama] (pengujian dan eksperimen hapus baris):**
   **[isi komentar]**
 
-* **[nama] mengomentari bagian [nama] (analisis IaaS, container vs VM, dan biaya):**
+* **[nama] mengomentari bagian Gusti Rifan (analisis IaaS, container vs VM, dan biaya):**
   **[isi komentar]**
 
 ## Log Penggunaan AI (Level 2)
