@@ -76,6 +76,16 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 - Load test dijalankan dari container di dalam VM Docker, karena saat dijalankan langsung dari Windows klien lebih lambat dan menambah timeout. Timeout klien 5 detik.
 - Beban ringan 300 request (30 konkuren). Beban berat 3.000 request (300 konkuren), diulang 3 kali.
 
+**Konfigurasi tiap skenario:**
+
+| Skenario | Instance | CPU per instance | Memori per instance | Total CPU | Load balancer |
+|---|---|---|---|---|---|
+| Horizontal 3 instance | app1-app3 | 0,5 | 256 MB | 1,5 | Nginx (round-robin) |
+| Horizontal 4 instance | app1-app4 | 0,5 | 256 MB | 2 | Nginx (round-robin) |
+| Vertical | 1 | 2 | 1 GB | 2 | Tanpa Nginx |
+
+Tiap uji beban berat diulang 3 kali dan tabel bagian 2 memakai rata-ratanya, supaya satu hasil yang kebetulan buruk tidak menentukan kesimpulan.
+
 ### 1. Bukti distribusi beban
 
 | Skenario | app1 | app2 | app3 | app4 | Gagal |
@@ -88,6 +98,8 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 Pembagian rata karena Nginx memakai round-robin secara bawaan. Pada beban berat angkanya sedikit berbeda karena request yang timeout tidak tercatat di instance mana pun. Bukti: `bukti/01_horizontal_3_instance.txt` dan `bukti/03_horizontal_4_instance.txt`.
 
 Screenshot terminal ada di `bukti/01` sampai `bukti/04` (`.png`). Screenshot diambil dari pengujian ulang satu kali, jadi angkanya berbeda dari tabel (yang berasal dari file `.txt`), tetapi urutan hasilnya sama: 4 instance tercepat, lalu 3 instance, lalu vertical.
+
+**Bukti LB dan multi-instance berjalan:** `docker compose ps` menunjukkan seluruh container (`nginx`, `app1`-`app4`) berstatus *Up*, disimpan di `bukti/05_docker_compose_ps.png`. Nginx adalah satu-satunya yang membuka port 8080, sedangkan instance aplikasi hanya dapat dijangkau lewat jaringan internal Docker, sehingga semua request pasti melewati load balancer.
 
 ### 2. Horizontal vs Vertical
 Rata-rata dari 3 kali uji, 3.000 request dengan 300 konkuren:
@@ -112,6 +124,10 @@ Rata-rata dari 3 kali uji, 3.000 request dengan 300 konkuren:
 
 **Skala sebenarnya:** 1 juta pengguna per menit berarti sekitar 16.700 request/detik jika setiap orang mengirim satu request. Dengan sekitar 80 request/detik per instance kecil, dibutuhkan **lebih dari 200 instance**. Dalam praktik, jumlah itu perlu ditekan dengan CDN untuk halaman statis dan *waiting room* agar lonjakan masuk bertahap.
 
+**Pengaruh terhadap pengguna TicketGo:** pada beban berat, p95 vertical (4,0 s) sudah mendekati timeout klien 5 detik, artinya sebagian pembeli menunggu sangat lama atau gagal sama sekali. Pada konser berskala besar, tiket habis dalam hitungan menit, sehingga pengguna yang gagal masuk di menit pertama praktis kehilangan kesempatan membeli. Kegagalan di awal penjualan lebih merugikan daripada rata-rata yang tampak di tabel.
+
+**Kapan vertical scaling tetap dipilih:** komponen yang menjaga konsistensi, seperti database stok tiket, sulit dipecah ke banyak instance karena dua instance tidak boleh menjual kursi yang sama. Pada komponen ini vertical scaling (atau replika baca dengan satu penulis utama) lebih masuk akal. Kombinasi yang realistis untuk TicketGo adalah lapisan aplikasi horizontal dan database vertical.
+
 ### 3. Keterbatasan dibanding auto-scaling
 Scale-up dari 3 ke 4 instance kami lakukan manual: mengubah dua file, lalu restart sehingga layanan sempat berhenti. Dengan lonjakan 1 menit, proses ini pasti terlambat. Di AWS, Auto Scaling Group melakukannya tanpa campur tangan manusia. Komponen yang dibutuhkan agar simulasi ini otomatis:
 
@@ -122,6 +138,16 @@ Scale-up dari 3 ke 4 instance kami lakukan manual: mengubah dua file, lalu resta
 | Orchestrator | Menyalakan instance dari image yang sama | ASG launch template, Kubernetes | `docker compose up` |
 | Service discovery | Mendaftarkan instance baru ke load balancer tanpa restart | Target group ALB, Kubernetes Service | Alamat ditulis tetap di `nginx.conf` |
 | Health check | Mengeluarkan instance sakit dan **menggantinya** | Health check ALB + ASG | Nginx hanya pasif: menghindari app2, tetapi tidak menghidupkannya kembali |
+
+**Contoh aturan auto-scaling untuk TicketGo (usulan, tidak diimplementasikan):**
+
+| Pengaturan | Nilai | Alasan |
+|---|---|---|
+| Jumlah minimum instance | 3 | Tetap tersedia walau satu instance mati |
+| Jumlah maksimum instance | 250 | Batas biaya, di atas kebutuhan hitungan kasar bagian 2 |
+| Pemicu scale-out | CPU rata-rata > 60% atau latensi p95 > 1 s | Menambah sebelum instance jenuh |
+| Pemicu scale-in | CPU rata-rata < 30% selama 10 menit | Mencegah instance naik-turun terus (*flapping*) |
+| Cooldown | 2-5 menit | Memberi waktu instance baru siap menerima beban |
 
 Perbedaan lain: semua instance di sini berbagi satu laptop, jadi tidak ada ketahanan terhadap matinya mesin fisik atau zona. Auto-scaling sungguhan pun butuh puluhan detik sampai menit untuk menyalakan instance. Karena waktu buka penjualan tiket **sudah diketahui**, TicketGo sebaiknya memakai *scheduled scaling* sebelum penjualan dibuka, dan auto-scaling reaktif sebagai cadangan.
 
@@ -140,3 +166,6 @@ docker build -t ticketgo-app ./app
 docker run --rm --cpus=2 --memory=1g -e INSTANCE_ID=vertical -p 8080:8000 ticketgo-app
 ```
 Repo berisi kondisi akhir (4 instance). Untuk mengulang uji 3 instance, hapus `app4` dari `docker-compose.yml` dan `nginx/nginx.conf`.
+
+### Kesimpulan
+Load balancer di depan beberapa instance identik terbukti membagi beban merata dan membuat sistem tetap berjalan saat satu instance mati. Untuk lonjakan seperti TicketGo, horizontal scaling lebih tangguh daripada vertical scaling pada aplikasi satu proses seperti ini, baik dari throughput, latensi, maupun ketahanan. Namun menambah instance secara manual tidak cukup untuk lonjakan satu menit. Solusi nyata membutuhkan auto-scaling berbasis metrik, *scheduled scaling* sebelum penjualan dibuka, serta CDN dan *waiting room* untuk menahan beban di lapisan depan.
