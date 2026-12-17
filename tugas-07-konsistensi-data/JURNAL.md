@@ -9,9 +9,9 @@
   - Skeleton `src/replica_simulation.py` tidak ada di repo, sehingga simulasi dibuat dari awal.
 - Pembagian tugas:
   - **Gusti Rifan** → analisis pemilihan model konsistensi.
-  - **[nama]** → usulan solusi Read-Your-Writes.
-  - **[nama]** → sequence diagram (tanpa solusi dan dengan solusi).
-  - **[nama]** → simulasi dan skenario tambahan.
+  - **Gde Andika Ananta Putra** → usulan solusi Read-Your-Writes.
+  - **Dyandra Alifyan Nugroho** → sequence diagram (tanpa solusi dan dengan solusi).
+  - **Muhammad Rajwa Al Fathan Koessaputra** → simulasi dan skenario tambahan.
 
 ## Diskusi pemilihan model konsistensi
 - Argumen yang dipertimbangkan:
