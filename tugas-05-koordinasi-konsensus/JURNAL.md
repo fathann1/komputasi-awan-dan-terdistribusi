@@ -9,8 +9,8 @@
   - Skeleton `src/node.py` tidak ada di repo, sehingga bagian jaringan (socket, kirim/terima pesan) juga harus dibuat sendiri.
 - Pembagian tugas:
   - **Gusti Rifan** → infrastruktur socket (`kirim`, `jalankan_server`).
-  - **** → `on_message` dan `start_election`.
-  - **[nama]** → `declare_leader` dan `monitor_leader`.
+  - **Dyandra Alifyan Nugroho** → `on_message` dan `start_election`.
+  - **Muhammad Rajwa Al Fathan Koessaputra** → `declare_leader` dan `monitor_leader`.
   - **Gde Andika Ananta Putra** → pengujian 2 skenario, bukti, dan analisis README.
 
 ## Implementasi Bully
