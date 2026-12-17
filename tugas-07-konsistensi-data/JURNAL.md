@@ -22,7 +22,7 @@
 
 ## [diskusi 2] — Sequence diagram dan skenario tambahan
 - Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka / online]**
+- Media: **tatap muka**
 - Poin diskusi:
   - Titik kegagalan ditandai kotak merah (Bandung membaca data basi) dan titik perbaikan kotak hijau (cek token versi), supaya keduanya langsung terlihat di diagram.
   - Diagram dengan solusi memakai blok `alt` untuk dua kemungkinan: replikasi tiba tepat waktu, atau baca diteruskan ke Jakarta.
@@ -38,7 +38,7 @@ Output lengkap ada di `bukti/output_simulasi.txt`. Delay replikasi Jakarta → B
 | Read-Your-Writes, batas 0,5 s lalu ke Jakarta | Rp70.000 (versi 2), dari Jakarta | Pesanan **diterima** |
 
 - Catatan: simulasi hanya mencakup **pembacaan** saldo saat memesan. Pemotongan saldo ke home region digambarkan di sequence diagram, tetapi tidak disimulasikan.
-- Kendala: **[isi kendala yang benar-benar ditemui saat menjalankan atau memahami simulasi]**
+- Kendala: tidak ada
 
 ## Review Silang
 * **Muhammad Rajwa Al Fathan Koessaputra mengomentari bagian Gusti Rifan (pemilihan model konsistensi):**
@@ -46,8 +46,6 @@ Output lengkap ada di `bukti/output_simulasi.txt`. Delay replikasi Jakarta → B
 
 * **Gusti Rifan mengomentari bagian Gde Andika Ananta Putra (usulan Read-Your-Writes):**
   Solusi Read-Your-Writes menggunakan session token versi sudah tepat karena pelanggan bisa mendapatkan data terbaru setelah melakukan top-up. Pilihan untuk menunggu replikasi atau membaca langsung ke Jakarta juga membuat solusi lebih fleksibel. Saran: jelaskan tindakan sistem jika Jakarta tidak dapat dihubungi ketika batas waktu menunggu sudah habis.
-
-
 
 * **Gde Andika Ananta Putra mengomentari bagian Dyandra Alifyan Nugroho (sequence diagram):**
   Sequence diagram sudah menggambarkan perbedaan alur sebelum dan sesudah solusi diterapkan. Penggunaan blok alt membantu menunjukkan dua kemungkinan, yaitu replikasi sudah tiba tepat waktu atau sistem harus membaca langsung dari Jakarta. Penanda warna merah dan hijau juga mempermudah identifikasi masalah dan perbaikannya. Saran: pastikan urutan pesan dan respons pada diagram sesuai dengan penjelasan proses di setiap skenario.
