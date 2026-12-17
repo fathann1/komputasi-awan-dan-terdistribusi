@@ -1,4 +1,23 @@
+# Jurnal Proses — Tugas 10
 
+## [diskusi 1] — Memahami kasus dan pembagian tugas
+- Peserta: **[konfirmasi yang hadir:]** Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
+- Media: **[tatap muka / online]**
+- Poin diskusi (draf, **[sesuaikan dengan diskusi sebenarnya]**):
+  - Server tunggal TicketGo kehabisan koneksi dan CPU. Load balancer membagi beban ke beberapa instance identik.
+  - Supaya horizontal dan vertical dapat dibandingkan, total CPU harus dibatasi dan beban harus memakai CPU, bukan hanya `sleep`.
+- Pembagian tugas:
+  - **Gusti Rifan** → aplikasi dan konfigurasi Nginx.
+  - **[nama]** → load test.
+  - **[nama]** → skenario scale-up, vertical, dan instance mati.
+  - **[nama]** → analisis README.
+
+## Setup Nginx & multi-instance
+- `upstream app_backend` tanpa directive tambahan, sehingga memakai round-robin.
+- Setiap instance dibatasi 0,5 CPU dan 256 MB.
+- Kendala teknis yang muncul:
+  - Load test dari Windows memberi hasil hampir sama (154 request/detik) untuk 3 instance maupun 2 instance, padahal seharusnya berbeda. Setelah load test dijalankan dari container di dalam VM Docker, hasilnya lebih stabil (sekitar 260 vs 167), sehingga semua pengukuran memakai cara ini.
+- Kendala yang ditemui kelompok: pada leptop kami ada yang RAM atau CPU tidak cukup untuk menjalankan 4 instance, sehingga hasil berbeda di laptop anggota lain
 
 ## Hasil Load Test
 Output lengkap ada di folder `bukti/`.
