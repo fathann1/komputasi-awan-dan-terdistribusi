@@ -88,24 +88,7 @@ Aplikasi sudah diuji lokal dengan perintah yang sama seperti di platform (`gunic
 
 Pada paket gratis, service tidur setelah 15 menit tanpa trafik, dan request pertama sesudahnya butuh sekitar satu menit. **Buka link sekitar satu menit sebelum penilaian untuk membangunkannya.**
 
-### 2. Tanggung jawab kami vs platform
 
-| Pekerjaan | IaaS (Tugas 11) | PaaS (Render) |
-|---|---|---|
-| Kode aplikasi, bug, validasi input | Kami | **Kami** |
-| Versi library di `requirements.txt` | Kami | **Kami** |
-| Rahasia (API key) dan siapa yang boleh mengakses dashboard | Kami | **Kami**, tempat penyimpanannya disediakan platform |
-| Data dan backup | Kami: menulis `provision.sh` sendiri | **Kami**. Disk paket gratis tidak permanen, jadi data harus di luar service |
-| Memasang Python dan web server | Kami: `apt-get install` di `Dockerfile` | Platform menyediakan Python, kami cukup menyebut `gunicorn` |
-| Patching OS | Kami: build ulang image | Platform |
-| Menjalankan ulang proses yang mati | Kami: systemd atau cron | Platform |
-| Port dan reverse proxy | Kami: Nginx dan firewall | Platform, aplikasi cukup membaca `PORT` |
-| HTTPS | Kami: domain, Certbot, perpanjangan sertifikat | Platform, otomatis |
-| Server fisik, listrik, jaringan | Penyedia cloud | Platform |
-
-Di Tugas 11, untuk menjalankan satu script saja kami harus memilih base image, memasang `cron`, mengatur hak akses, dan menjaga container tetap hidup. Di tugas ini tidak ada satu pun konfigurasi OS yang ditulis. Imbalannya adalah kendali: kami tidak bisa masuk sebagai root, service dapat ditidurkan platform, dan kami bergantung pada aturan serta harga platform.
-
-Yang **tidak** berpindah ke platform adalah keamanan aplikasi. Jika `requirements.txt` memakai versi Flask yang punya celah, Render tetap menjalankannya. Hal ini dibahas lebih dalam di Tugas 14.
 
 ### 3. Jika butuh library sistem operasi khusus
 `pip install` hanya memasang paket Python. Misalnya FoodGo ingin membaca struk dengan OCR: `pytesseract` berhasil terpasang, tetapi gagal saat dijalankan karena program `tesseract` harus dipasang lewat `apt-get`, dan itu butuh root. Urutan pilihannya:

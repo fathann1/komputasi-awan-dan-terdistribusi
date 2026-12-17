@@ -9,11 +9,11 @@
 - Pembagian tugas:
   - **[nama]** → aplikasi Flask.
   - **[nama]** → deploy ke platform.
-  - **[nama]** → tabel tanggung jawab PaaS vs IaaS.
+  - **Gusti Rifan** → tabel tanggung jawab PaaS vs IaaS.
   - **[nama]** → analisis library OS khusus.
 
 ## Platform PaaS dipilih
-- Nama platform & alasan: **Render**. Tidak meminta kartu kredit, terhubung langsung ke GitHub, HTTPS otomatis, dan menerima `Dockerfile` jika suatu saat butuh library OS. **[ubah jika kelompok memakai platform lain]**
+- Nama platform & alasan: **Render**. Tidak meminta kartu kredit, terhubung langsung ke GitHub, HTTPS otomatis, dan menerima `Dockerfile` jika suatu saat butuh library OS.
 
 ## Uji lokal
 - Dijalankan dengan `gunicorn app:app` dan `PORT=10000`, meniru cara platform menjalankannya. `/` dan `/health` mengembalikan 200 (`bukti/01_uji_lokal.txt`).
@@ -42,7 +42,7 @@
 * **[nama] mengomentari bagian [nama] (deploy ke platform):**
   **[isi komentar]**
 
-* **[nama] mengomentari bagian [nama] (tabel tanggung jawab PaaS vs IaaS):**
+* **[nama] mengomentari bagian Gusti Rifan (tabel tanggung jawab PaaS vs IaaS):**
   **[isi komentar]**
 
 * **[nama] mengomentari bagian [nama] (analisis library OS khusus):**
