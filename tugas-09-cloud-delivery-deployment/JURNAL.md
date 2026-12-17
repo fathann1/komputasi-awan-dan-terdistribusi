@@ -1,8 +1,8 @@
 # Jurnal Proses — Tugas 9
 
 ## [diskusi 1] — Memahami kasus dan pembagian tugas
-- Peserta: **[konfirmasi yang hadir:]** Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka]**
+- Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
+- Media: **tatap muka**
 - Poin diskusi:
   - Masalah utama: data kependudukan harus terkendali penuh oleh negara, tetapi beban aksesnya melonjak pada musim tertentu.
   - Yang melonjak tajam adalah pengunjung portal, bukan data intinya. Karena itu dua bagian ini bisa ditempatkan terpisah.
@@ -31,7 +31,7 @@
 
 ## Catatan yang perlu dicek kelompok
 - Rujukan UU 27/2022 Pasal 4 dan PP 71/2019 Pasal 20 berasal dari ringkasan dan artikel, belum dibaca dari naskah resminya. **[cek di JDIH sebelum dikumpulkan]**
-- Kendala: **[isi kendala yang benar-benar ditemui]**
+- Kendala: **tidak ada**
 
 ## Review Silang
 * **Muhammad Rajwa Al Fathan Koessaputra mengomentari bagian Gusti Rifan (alternatif yang ditolak dan skenario tandingan):**
