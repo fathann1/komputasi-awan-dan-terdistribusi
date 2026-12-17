@@ -1,16 +1,4 @@
-# Jurnal Proses — Tugas 14
 
-## [diskusi 1] — Memahami kasus dan pembagian tugas
-- Peserta: **[konfirmasi yang hadir:]** Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka / online]**
-- Poin diskusi (draf, **[sesuaikan dengan diskusi sebenarnya]**):
-  - Access key bocor lewat repo publik, dan bot menemukannya dalam hitungan menit.
-  - Riwayat commit ikut dipindai, karena menghapus kunci di commit baru tidak menghilangkannya dari riwayat.
-- Pembagian tugas:
-  - **[nama]** → scan Gitleaks.
-  - **[nama]** → GitHub Secrets dan workflow.
-  - **[nama]** → analisis Shared Responsibility Model.
-  - **[nama]** → analisis `.gitignore` dan least privilege.
 
 ## Hasil scan Gitleaks
 - 1 temuan: `stripe-access-token` di `bad_app.py` baris 16, commit `5bdf092`. Itu kunci contoh untuk latihan Tugas 13, sehingga dibiarkan.
@@ -34,7 +22,7 @@
 * **[nama] mengomentari bagian [nama] (GitHub Secrets dan workflow):**
   **[isi komentar]**
 
-* **[nama] mengomentari bagian [nama] (analisis Shared Responsibility Model):**
+* **[nama] mengomentari bagian Gusti Rifan (analisis Shared Responsibility Model):**
   **[isi komentar]**
 
 * **[nama] mengomentari bagian [nama] (analisis `.gitignore` dan least privilege):**
