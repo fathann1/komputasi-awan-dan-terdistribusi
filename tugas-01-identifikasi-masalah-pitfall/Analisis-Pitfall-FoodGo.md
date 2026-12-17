@@ -88,7 +88,13 @@ Menjalankan beberapa instance membutuhkan resource dan biaya tambahan. Pemisahan
 
 ---
 
+## Kesimpulan Kelompok — ditulis oleh Muhammad Rajwa Al Fathan Koessaputra
 
+Berdasarkan studi kasus FoodGo, terdapat tiga masalah utama, yaitu asumsi bahwa jaringan selalu dapat diandalkan, anggapan bahwa komunikasi antarservice tidak memiliki keterlambatan, serta ketergantungan pada satu proses monolitik sebagai titik kegagalan tunggal.
+
+Ketiga masalah tersebut saling berkaitan. Gangguan komunikasi dapat membuat permintaan tertahan, sedangkan keterlambatan yang tidak ditangani dapat menghabiskan resource server. Ketika seluruh modul bergantung pada satu proses, beban yang meningkat atau crash dapat mengganggu semua fungsi aplikasi sekaligus.
+
+Sebagai langkah awal, FoodGo perlu menerapkan timeout, retry terbatas dengan exponential backoff, circuit breaker, serta pemantauan waktu respons dan penggunaan resource. Untuk meningkatkan skalabilitas dan ketersediaan, FoodGo dapat mempertimbangkan beberapa instance aplikasi dan pemisahan modul secara bertahap sesuai kebutuhan.
 
 Solusi tersebut memiliki trade-off berupa tambahan kompleksitas, kebutuhan resource, dan risiko retry berlebihan. Oleh karena itu, penerapan perlu dilakukan secara bertahap dan dievaluasi berdasarkan hasil pengujian.
 
