@@ -2,7 +2,7 @@
 
 ## [diskusi 1] — Memahami studi kasus dan pembagian tugas
 - Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka]**
+- Media: tatap muka
 - Poin diskusi:
   - Membaca ulang studi kasus: server FoodGo membuat satu proses OS baru (`fork()`) untuk setiap pesanan. Setiap proses membawa ruang memori dan interpreter sendiri, jadi 100 pesanan bersamaan berarti 100 salinan overhead dan memori server habis.
   - Menghubungkan dengan Tugas 2: Service Pesanan di arsitektur baru harus bisa menerima banyak pesanan sekaligus tanpa membuat satu proses per pesanan.
@@ -25,7 +25,7 @@
 
 ## [diskusi 2] — Implementasi dan percobaan race condition
 - Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka]**
+- Media: tatap muka
 - Poin diskusi:
   - Satu thread mewakili satu pesanan, 100 thread dijalankan bersamaan, dan setiap thread menambah `counter` pesanan yang diproses.
   - Program dibuat menjalankan dua skenario dalam sekali run (tanpa lock lalu dengan lock) supaya perbandingannya ada di satu output.
@@ -66,7 +66,7 @@ Bukti: `bukti/log_tanpa_vs_dengan_lock.txt`, `bukti/Tanpa_Lock.png`, `bukti/tanp
 
 ## [diskusi 3] — Kontainerisasi dengan Docker
 - Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka]**
+- Media: tatap muka
 - Poin diskusi:
   - Memilih base image `python:3.12-slim` agar versi Python sama dengan yang dipakai saat percobaan lokal, dan image tetap kecil.
   - `requirements.txt` dibiarkan kosong karena program hanya memakai standard library. Baris `pip install` tetap dipertahankan supaya mudah jika nanti ada dependency.
@@ -96,7 +96,7 @@ Perilakunya sama seperti tanpa Docker: tanpa lock hasilnya salah dan berubah-uba
 ## Revisi Program
 | Versi | Perubahan | Alasan |
 |---|---|---|
-| v1 → v2 | | v1 → v2 | Memisahkan baca–proses–tulis dan menambah `sleep` 1 ms di antaranya | Dengan `counter += 1` biasa, race condition jarang muncul, dan `sleep` mewakili waktu proses pesanan yang nyata |
+| v1 → v2 | Memisahkan baca–proses–tulis dan menambah sleep 1 ms di antaranya | v1 → v2 | Memisahkan baca–proses–tulis dan menambah `sleep` 1 ms di antaranya | Dengan `counter += 1` biasa, race condition jarang muncul, dan `sleep` mewakili waktu proses pesanan yang nyata |
 | v2 → v3 | Program menjalankan skenario tanpa lock lalu dengan lock sekaligus dalam satu run | Perbandingan kedua skenario muncul dalam satu output |
 
 ## Review Silang
