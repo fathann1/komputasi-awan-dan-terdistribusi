@@ -57,10 +57,4 @@ Output lengkap ada di `bukti/output_simulasi.txt`.
 * **Dyandra Alifyan Nugroho mengomentari bagian Muhammad Rajwa Al Fathan Koessaputra (diagram & analisis):**
   Diagram ring dan penelusuran manual membantu memahami hubungan antar-node serta proses pencarian key dalam Chord. Analisis juga sudah dikaitkan dengan permasalahan FoodGo, khususnya kebutuhan pemetaan ID kurir ke IP tanpa bergantung pada satu server pusat. Saran: pastikan diagram menunjukkan perubahan posisi node sebelum dan sesudah join/leave agar perpindahan tanggung jawab key lebih mudah dilihat.
 
-## Log Penggunaan AI (Level 2)
 
-> Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
-
-| Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
-|---|---|---|---|---|
-| 2026-12-14 | Claude | Meminta penjelasan mengenai konsep Chord DHT, hashing, struktur ring, finger table, lookup, join, dan leave, serta gambaran tahapan pengerjaan Tugas 6. | Memberikan gambaran konsep Chord DHT, cara pemetaan ID ke node, mekanisme pencarian successor, serta proses penambahan dan penghapusan node dalam ring. | Saran AI digunakan sebagai referensi untuk memahami konsep dan menyusun rencana pengerjaan. Implementasi kode, pengujian simulasi, pembuatan diagram, penelusuran manual, dan analisis hasil disesuaikan berdasarkan diskusi serta pengerjaan kelompok. |
