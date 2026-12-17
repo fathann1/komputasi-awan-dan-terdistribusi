@@ -1,16 +1,16 @@
 # Jurnal Proses — Tugas 13
 
 ## [diskusi 1] — Memahami kasus dan pembagian tugas
-- Peserta: **[konfirmasi yang hadir:]** Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka / online]**
-- Poin diskusi (draf, **[sesuaikan dengan diskusi sebenarnya]**):
+- Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
+- Media: **tatap muka**
+- Poin diskusi:
   - Aplikasi SaaS rusak saat dipindahkan karena bergantung pada kondisi laptop developer.
   - Audit dilakukan dengan membaca kode **dan** menjalankan `bad_app.py` di container bersih.
 - Pembagian tugas:
   - **Gusti Rifan** → audit Factor I (Codebase).
-  - **[nama]** → audit Factor II (Dependencies).
-  - **[nama]** → audit Factor III (Config).
-  - **[nama]** → perbaikan `fixed_app.py` dan pengujian.
+  - **Gde Andika Ananta Putra** → audit Factor II (Dependencies).
+  - **Dyandra Alifyan Nugroho** → audit Factor III (Config).
+  - **Muhammad Rajwa Al Fathan Koessaputra** → perbaikan `fixed_app.py` dan pengujian.
 
 ## Proses audit
 - Langsung terlihat: password di `DATABASE_URL`, `PAYMENT_API_KEY`, `LOG_PATH`, dan tidak adanya `requirements.txt`.
