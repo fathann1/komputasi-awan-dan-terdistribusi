@@ -88,6 +88,23 @@ Aplikasi sudah diuji lokal dengan perintah yang sama seperti di platform (`gunic
 
 Pada paket gratis, service tidur setelah 15 menit tanpa trafik, dan request pertama sesudahnya butuh sekitar satu menit. **Buka link sekitar satu menit sebelum penilaian untuk membangunkannya.**
 
+### Isi `app.py` dan `requirements.txt`
+
+| Bagian | Fungsi | Padanan di IaaS (Tugas 11) |
+|---|---|---|
+| `app = Flask(__name__)` | Membuat aplikasi web | Aplikasi yang dipasang sendiri di VM |
+| `WIB = timezone(timedelta(hours=7))` | Server PaaS memakai UTC, jadi waktu dikonversi di kode | Mengatur zona waktu OS (`timedatectl`) |
+| Route `/` | Menampilkan nama kelompok dan waktu WIB | Halaman yang disajikan Nginx/Apache |
+| Route `/health` | JSON `status` dan `timestamp`, dipakai Health Check Render | Skrip pemantau buatan sendiri |
+| `os.environ.get("PORT", 5000)` | Hanya berlaku saat `python3 app.py` (uji lokal). Di Render, `gunicorn` yang membaca `PORT` | Mengatur port dan firewall sendiri |
+
+| Paket | Versi | Fungsi |
+|---|---|---|
+| `flask` | 3.0.3 | Framework web |
+| `gunicorn` | 22.0.0 | Web server produksi untuk `app:app` |
+
+Versi dikunci agar build di Render sama dengan uji lokal. Langkah konfigurasi dan kendala ada di `JURNAL.md`.
+
 ### 2. Tanggung jawab kami vs platform
 
 | Pekerjaan | IaaS (Tugas 11) | PaaS (Render) |
@@ -115,3 +132,28 @@ Yang **tidak** berpindah ke platform adalah keamanan aplikasi. Jika `requirement
 3. **Pindah ke IaaS** jika yang dibutuhkan menyentuh kernel atau perangkat: driver GPU tertentu, modul kernel, akses USB, atau pengaturan jaringan tingkat rendah. Container tidak cukup karena memakai kernel host (lihat Tugas 11).
 
 Jadi IaaS dipilih ketika kebutuhan tidak bisa dibungkus dalam image, bukan setiap kali `pip` tidak cukup. Untuk aplikasi pada tugas ini, PaaS adalah pilihan yang tepat.
+
+### Cara menjalankan
+
+**Prasyarat:** 
+
+Python 3.10+ (`python3 --version`), repo kelompok sudah di-push ke GitHub (termasuk `tugas-12-implementasi-paas/app`), akun Render yang dibuat lewat GitHub.
+
+**Uji lokal** (dari `tugas-12-implementasi-paas/`)
+```bash
+cd app
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+PORT=5000 gunicorn app:app     # meniru Render
+# alternatif (server development Flask): python3 app.py
+```
+Buka `http://localhost:5000`
+
+**Deploy:** New → Web Service → pilih repo → isi konfigurasi sesuai tabel → Create Web Service → tunggu log "Your service is live".
+
+**Yang harus terlihat:**
+1. Log build selesai tanpa error, status service `Live`.
+2. URL `onrender.com` menampilkan `FoodGo - Kelompok 5` dan `Waktu server: dd-mm-yyyy hh:mm:ss WIB`.
+
+### Kesimpulan
+Aplikasi Flask FoodGo berhasil berjalan di Render tanpa satu pun konfigurasi OS: platform menyediakan Python, web server, port, HTTPS, dan patching. Tanggung jawab kami tetap pada kode, versi library, rahasia, dan data. Kelebihan PaaS adalah deploy cepat dan ringan; kekurangannya adalah kendali terbatas, service yang bisa tidur di paket gratis, dan ketergantungan pada aturan platform. Untuk kebutuhan OS khusus kami naik ke container custom, dan untuk kebutuhan kernel atau perangkat kami pindah ke IaaS.
