@@ -9,9 +9,9 @@
   - Skeleton `src/chord_simulation.py` tidak ada di repo, sehingga fungsi hash dan struktur ring juga harus dibuat sendiri.
 - Pembagian tugas:
   - **Gusti Rifan** → hashing dan struktur ring (successor, predecessor, finger table).
-  - **[nama]** → `find_successor` / `lookup`.
-  - **[nama]** → `join` dan `leave`.
-  - **[nama]** → diagram ring, penelusuran manual, dan analisis README.
+  - **Gde Andika Ananta Putra** → `find_successor` / `lookup`.
+  - **Dyandra Alifyan Nugroho** → `join` dan `leave`.
+  - **Muhammad Rajwa Al Fathan Koessaputra** → diagram ring, penelusuran manual, dan analisis README.
 
 ## Implementasi find_successor
 - Hal yang perlu diwaspadai, yaitu wrap-around: perbandingan interval biasa (`a < x <= b`) gagal untuk interval yang melewati 0. Contohnya, Node-A (40) bertanggung jawab atas (209, 40], yang mencakup 210–255 dan 0–40. Dengan perbandingan biasa, KURIR-002 (hash 6) tidak akan ditemukan pemiliknya. Karena itu dibuat fungsi `di_antara(x, a, b)` yang membedakan dua kasus. Jika `a < b`, interval normal. Jika tidak, interval melewati 0, sehingga `x > a or x <= b`. Fungsi ini dipakai di lookup, finger table, dan join.
