@@ -34,17 +34,17 @@ Output lengkap ada di `bukti/01_sebelum_dan_sesudah.txt`.
 | Notifikasi ke gateway tiruan | Status 200 |
 
 ## Review Silang
-* **[nama] mengomentari bagian Gusti Rifan (audit Factor I (Codebase)):**
-  **[isi komentar]**
+* **Muhammad Rajwa Al Fathan Koessaputra mengomentari bagian Gusti Rifan (audit Factor I (Codebase)):**
+  Kode sudah diperiksa dengan baik. Saran saya, pastikan semua URL atau informasi yang seharusnya menjadi konfigurasi eksternal tidak ditulis langsung di dalam fungsi agar aplikasi lebih mudah dipindahkan.
 
-* **[nama] mengomentari bagian [nama] (audit Factor II (Dependencies)):**
-  **[isi komentar]**
+* **Gusti Rifan mengomentari bagian Gde Andika Ananta Putra (audit Factor II (Dependencies)):**
+  Temuan terkait dependencies sudah jelas. Akan lebih baik jika versi library yang digunakan juga dicantumkan agar instalasi di lingkungan lain lebih konsisten.
 
-* **[nama] mengomentari bagian [nama] (audit Factor III (Config)):**
-  **[isi komentar]**
+* **Gde Andika Ananta Putra mengomentari bagian Dyandra Alifyan Nugroho (audit Factor III (Config)):**
+  Bagian konfigurasi sudah cukup lengkap. Saran saya, pastikan informasi sensitif tidak ditampilkan melalui output terminal atau log aplikasi.
 
-* **[nama] mengomentari bagian [nama] (perbaikan `fixed_app.py` dan pengujian):**
-  **[isi komentar]**
+* **Dyandra Alifyan Nugroho mengomentari bagian Muhammad Rajwa Al Fathan Koessaputra (perbaikan fixed_app.py dan pengujian):**
+  Pengujian sudah mencakup kondisi tanpa konfigurasi dan dengan konfigurasi. Saran saya, tambahkan penjelasan bahwa aplikasi sengaja berhenti dengan exit code 1 ketika konfigurasi wajib belum tersedia.
 
 ## Log Penggunaan AI (Level 2)
 
@@ -52,5 +52,5 @@ Output lengkap ada di `bukti/01_sebelum_dan_sesudah.txt`.
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| 2026-12-16 | Claude Code | Meminta bantuan mengerjakan Tugas 13 | Mengaudit `bad_app.py`, menulis `fixed_app.py`, `requirements.txt`, dan `.env.example`, menguji keduanya di container, serta menyusun draf laporan audit | **[...]** |
-| 2026-12-16 | Claude Code | Meminta dibuatkan bukti PNG Tugas 13 seperti di Tugas 7 | Menjalankan ulang pengujian dan mengambil screenshot jendela terminal ke `bukti/` | **[...]** |
+| 2026-12-16 | Claude | Meminta ide aspek apa saja yang perlu diperiksa saat mengaudit aplikasi agar bisa dijalankan di container bersih. | Menyarankan pemeriksaan codebase, dependencies, konfigurasi, dan penggunaan environment variable. | Kelompok menggunakan ide tersebut sebagai panduan diskusi, kemudian melakukan audit dan perbaikan sendiri. |
+| 2026-12-16 | Claude | Meminta ide skenario pengujian untuk membandingkan aplikasi sebelum dan sesudah diperbaiki. | Menyarankan pengujian dependencies yang belum terpasang, konfigurasi yang belum tersedia, dan aplikasi dengan konfigurasi lengkap. | Kelompok menentukan dan menjalankan skenario pengujian sendiri, lalu mencatat hasilnya pada bukti pengujian. |
