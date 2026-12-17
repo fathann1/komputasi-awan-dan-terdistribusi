@@ -7,8 +7,8 @@
   - Perusahaan butuh server Linux kustom berbiaya minimal untuk script otomasi.
   - Container dipakai sebagai simulasi VM, dan batas simulasi itu harus dijelaskan.
 - Pembagian tugas:
-  - **Gusti Rifan** → Dockerfile.
-  - **Gde Andika Ananta Putra 3. Dyandra** → provision.sh.
+  - **Gde Andika Ananta Putra** → Dockerfile.
+  - **Dyandra Alifyan Nugroho** → provision.sh.
   - **Muhammad Rajwa Al Fathan Koessaputra** → pengujian dan eksperimen hapus baris.
   - **Gusti Rifan** → analisis IaaS, container vs VM, dan biaya.
 
