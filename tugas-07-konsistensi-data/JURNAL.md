@@ -18,7 +18,6 @@
   - **Cukup eventual:** replikasi pada akhirnya sampai, jadi saldo juga akan benar. Argumen ini ditolak karena keputusan (menolak pesanan) sudah diambil **sebelum** data konsisten, dan keputusan itu tidak bisa dibatalkan begitu saja. Simulasi skenario 1 membuktikannya: replikasi tiba di t = 2 s, tetapi pesanan sudah ditolak di t = 0,5 s.
   - **Sequential penuh:** aman, tetapi setiap baca saldo ikut menunggu replikasi antar kota, dan jika satu wilayah putus, semua baca berhenti. Terlalu mahal karena masalahnya hanya dialami pelanggan yang baru menulis.
   - **Dipisah per operasi:** tulisan saldo diurutkan di satu home region (mencegah *double spending*), sedangkan baca memakai eventual + Read-Your-Writes.
-  - **[tulis argumen atau perdebatan lain yang muncul di kelompok]**
 - Kesimpulan akhir dan alasan: **tulisan saldo sequential per akun (home region), baca saldo eventual + Read-Your-Writes dengan session token versi.** Alasannya, kesalahan pada saldo berarti uang dan kepercayaan pelanggan, tetapi jaminan kuat hanya dibutuhkan oleh pelanggan yang baru menulis, sehingga biaya tunggu tidak dibebankan ke semua orang.
 
 ## [diskusi 2] — Sequence diagram dan skenario tambahan
