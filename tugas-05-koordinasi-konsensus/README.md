@@ -112,3 +112,6 @@ python src/node.py --id 4 --port 5004 --peers 5001,5002,5003,5005
 python src/node.py --id 5 --port 5005 --peers 5001,5002,5003,5004
 ```
 ID peer diambil dari port (port 500X = Node X).
+
+### Kesimpulan
+Bully Algorithm berhasil memilih leader otomatis: Node 5 saat start normal, lalu Node 4 dalam ±2 detik setelah Node 5 mati. Dengan satu leader yang memberi nomor urut, masalah urutan pesanan dan pemrosesan ganda di FoodGo teratasi tanpa bergantung pada sinkronisasi jam. Harga yang dibayar adalah jumlah pesan yang banyak saat election, jeda tanpa leader, perebutan leader oleh node ber-ID tertinggi, dan kerentanan terhadap split-brain. Untuk simulasi 5 node di jaringan stabil Bully sudah cukup, tetapi untuk produksi Raft lebih aman.
