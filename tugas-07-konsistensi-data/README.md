@@ -147,13 +147,31 @@ sequenceDiagram
 **Kasus:** di aplikasi ojek online, pelanggan melihat ikon kurir bergerak di peta. Posisi dikirim kurir setiap 3 detik ke server wilayah terdekat lalu direplikasi ke wilayah lain. Pelanggan bisa tersambung ke replika mana saja.
 
 **Model yang tepat: Eventual Consistency + Monotonic Reads.**
-- **Kenapa eventual cukup:** posisi yang terlambat 2–3 detik hanya membuat ikon tertinggal beberapa puluh meter. Tidak ada uang yang dipotong dan tidak ada keputusan yang tidak bisa dibatalkan, karena posisi berikutnya akan memperbaiki tampilan. Memaksa sequential consistency justru membuat peta tersendat, dan setiap update posisi dari ribuan kurir harus menunggu semua replika, sehingga sangat mahal.
-- **Kenapa perlu Monotonic Reads:** jika request pertama pelanggan dilayani replika yang sudah baru (kurir di depan gang) lalu request berikutnya dilayani replika yang lebih lambat (kurir masih di perempatan), ikon terlihat **mundur**. Pelanggan bisa mengira kurir berbalik arah. Solusinya mirip RYW: aplikasi menyimpan timestamp posisi terakhir yang sudah ditampilkan, dan posisi yang lebih lama dari itu diabaikan.
-- **Read-Your-Writes tidak relevan** di sini, karena pelanggan tidak menulis posisi kurir. Yang menulis adalah kurir, dan yang dijaga adalah urutan baca pelanggan.
-
+- **Kenapa eventual cukup:** udah cukup karena posisi yang terlambat 2-3 detik hanya membuat ikon tertinggal puluhan meter tanpa menimbulkan kerugian yang tidak bisa dibatalkan. Memaksa Sequential Consistency justru merugikan, sebab setiap update dari ribuan kurir harus menunggu semua replika sehingga peta menjadi tersendat, dan putusnya satu wilayah bisa menghentikan pelacakan di wilayah lain.
+- **Kenapa perlu Monotonic Reads:** Meski begitu, Eventual Consistency murni punya efek samping yang perlu ditangani, yaitu ikon bisa melompat mundur ketika request pertama dilayani replika yang sudah menerima posisi terbaru (kurir di depan gang) lalu request berikutnya dilayani replika yang masih tertinggal (kurir terlihat di perempatan). Pelanggan bisa mengira kurir salah jalan atau berbalik arah, lalu menelepon kurir atau membatalkan pesanan. Monotonic Reads mengatasinya dengan cara aplikasi menyimpan timestamp posisi terakhir yang sudah ditampilkan dan mengabaikan posisi apa pun yang lebih lama dari timestamp tersebut, sehingga pelanggan tidak pernah melihat data yang lebih lama daripada yang sudah ia lihat sebelumnya. Biayanya hampir nol karena data lama cukup dibuang tanpa perlu menunggu atau berpindah wilayah, sebab data baru akan datang dalam hitungan detik.
+- **Read-Your-Writes tidak relevan** Read-Your-Writes tidak relevan pada kasus ini karena pelanggan tidak menulis posisi kurir, sehingga tidak ada tulisan sendiri yang perlu dijaga. Perbandingan dengan kasus saldo e-wallet menunjukkan bahwa model konsistensi dipilih berdasarkan siapa yang menulis, siapa yang membaca, seberapa mahal kesalahan sementara, dan apakah kesalahan itu bisa dikoreksi sendiri oleh data berikutnya, bukan dengan selalu memakai model yang paling kuat.
 Perbandingan ini menunjukkan bahwa model konsistensi dipilih berdasarkan **siapa yang menulis, siapa yang membaca, dan seberapa mahal kesalahan sementara**, bukan "selalu pakai yang paling kuat".
 
 ### Cara menjalankan simulasi
+
+Prasyarat
+
+Python 3.8 atau lebih baru. 
+* Cek dengan python3 --version.
+* Tidak perlu pip install apa pun, simulasi hanya memakai library bawaan Python.
+* Jalankan dari root folder tugas-07-konsistensi-data/ supaya path src/ dan bukti/ benar.
+
 ```bash
+# 1. Masuk ke folder tugas
+cd tugas-07-konsistensi-data
+
+# 2. Jalankan simulasi (Linux/macOS)
+python3 src/replica_simulation.py
+
+# Windows (jika python3 tidak dikenali)
 python src/replica_simulation.py
+
+# 3. Simpan output sebagai bukti, sambil tetap tampil di terminal
+mkdir -p bukti
+python3 src/replica_simulation.py | tee bukti/output_simulasi.txt
 ```
