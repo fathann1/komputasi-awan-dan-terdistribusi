@@ -136,3 +136,6 @@ Angka ini perkiraan; region Jakarta biasanya lebih mahal dan tarif perlu dicek u
 - Free tier lama (750 jam/bulan selama 12 bulan) hanya untuk akun yang dibuat **sebelum 15 Juli 2025**. Akun baru mendapat kredit $100, ditambah hingga $100 dari aktivitas awal, dan paket gratisnya berakhir setelah 6 bulan atau saat kredit habis.
 - IPv4 publik dapat dihilangkan karena script ini tidak menerima koneksi dari luar, sehingga biayanya turun menjadi sekitar $9.
 - Untuk tugas yang hanya berjalan beberapa detik per hari, VM yang menyala 24 jam sebenarnya boros. Fungsi serverless terjadwal (mis. EventBridge + Lambda) bisa lebih murah, dengan syarat tidak butuh akses OS.
+
+### Kesimpulan
+Container berbasis Ubuntu 22.04 dengan `provision.sh` berhasil mensimulasikan "VM" yang otomasinya aktif sendiri saat menyala: backup terjadwal, rotasi 3 file, verifikasi arsip, dan pencatatan kegagalan. Skenario ini IaaS karena OS, tool, dan script sepenuhnya tanggung jawab kami. Simulasi Docker cukup untuk belajar otomasi, tetapi tidak merepresentasikan kernel terpisah, boot OS, jaringan, dan penagihan IaaS asli. Jika dipindah ke EC2, biayanya sekitar $9 sampai $13 per bulan dan backup harus dikirim keluar dari instance agar tahan terhadap hilangnya VM.
