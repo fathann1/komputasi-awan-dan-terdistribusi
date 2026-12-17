@@ -175,3 +175,6 @@ python src/replica_simulation.py
 mkdir -p bukti
 python3 src/replica_simulation.py | tee bukti/output_simulasi.txt
 ```
+
+### Kesimpulan
+Saldo e-wallet membutuhkan penulisan yang berurutan (satu home region per akun) dan jaminan Read-Your-Writes pada pembacaan, karena setiap angka adalah uang dan pelanggan bertindak berdasarkan angka yang baru ia ubah sendiri. Sequential penuh untuk semua operasi terlalu mahal, sedangkan eventual murni menimbulkan penolakan pesanan yang salah. Skenario posisi kurir menunjukkan bahwa data yang bisa dikoreksi sendiri oleh data berikutnya cukup memakai Eventual Consistency + Monotonic Reads. Pilihan model konsistensi bergantung pada dampak bisnis dari data basi, bukan pada model yang paling kuat.
