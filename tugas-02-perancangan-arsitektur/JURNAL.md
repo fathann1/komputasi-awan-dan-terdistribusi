@@ -44,22 +44,4 @@
   - Mengakui bahwa arsitektur baru membawa masalah baru: message broker dan API Gateway bisa menjadi *single point of failure* baru, event bisa terkirim dua kali (*at-least-once*), dan data menjadi *eventually consistent*. Masing-masing diberi cara mengurangi di tabel trade-off.
   - Menyepakati pemisahan dilakukan bertahap, dimulai dari modul yang paling sering bermasalah (Pembayaran dan Kurir), sejalan dengan kesimpulan Tugas 1.
 
-## Review Silang
 
-* **Gde Andika Ananta Putra mengomentari bagian Gusti Rifan (pemilihan arsitektur):**
-  Memberikan masukan agar alasan Pembayaran tetap sinkron dijelaskan lebih tegas, karena di bagian trade-off panggilan sinkron ini disebut sebagai titik lemah. Perlu ditegaskan bahwa pelanggan harus tahu hasil pembayaran saat itu juga, sehingga risiko ini sengaja diterima dan ditangani dengan timeout serta circuit breaker.
-
-* **Dyandra Alifyan Nugroho mengomentari bagian Gde Andika Ananta Putra (komponen dan diagram):**
-  Memberikan masukan bahwa Service Katalog Resto punya dua tanggung jawab sekaligus, yaitu menyediakan menu dan meneruskan pesanan ke aplikasi resto, sehingga perlu dijelaskan kenapa tidak dipisah. Diagram komponen juga sebaiknya diberi keterangan bahwa garis putus-putus berarti event asinkron, seperti yang sudah ada di sequence diagram.
-
-* **Muhammad Rajwa Al Fathan Koessaputra mengomentari bagian Dyandra Alifyan Nugroho (skenario end-to-end):**
-  Memberikan masukan agar dijelaskan apa yang dilakukan Service Kurir saat menerima `PesananDibayar` (langkah 12) dibanding saat menerima `PesananSiap` (langkah 16), karena keduanya tampak sama-sama memicu pencarian kurir. Skenario juga belum menunjukkan apa yang terjadi jika pembayaran gagal.
-
-* **Gusti Rifan mengomentari bagian Muhammad Rajwa Al Fathan Koessaputra (analisis dan trade-off):**
-  Memberikan masukan agar ditambahkan risiko ketika Service Pesanan sudah menyimpan pesanan ke database tetapi crash sebelum sempat mem-publish `PesananDibayar`, sehingga resto dan kurir tidak pernah tahu ada pesanan. Selain itu, tabel kontribusi menyebut "kesimpulan", tetapi README belum punya bagian kesimpulan tersendiri.
-
-## Log Penggunaan AI
-
-| Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
-|---|---|---|---|---|
-| 2026-10-31 | Claude | Meminta gambaran poin-poin yang perlu ada di jurnal Tugas 2 berdasarkan README dan format jurnal Tugas 1 | Memberikan kerangka bagian jurnal dan poin diskusi yang relevan (opsi arsitektur, alasan pemilihan, revisi diagram) | Kerangka dipakai sebagai acuan, lalu isi jurnal ditulis ulang dan dilengkapi kelompok sesuai diskusi yang sebenarnya |
