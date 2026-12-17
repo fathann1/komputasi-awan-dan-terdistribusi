@@ -34,7 +34,7 @@
 ## Revisi Diagram (versi 1 → versi 2)
 | Versi | Perubahan | Alasan |
 |---|---|---|
-| v1 → v2 | **[tidak ada** | **[karena sudah lengkap dan bagus]** |
+| v1 → v2 | **tidak ada** | **karena sudah lengkap dan bagus** |
 
 ## [tanggal 31 oktober 2026 diskusi 3] — Analisis dan review silang
 - Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
