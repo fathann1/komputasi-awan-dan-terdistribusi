@@ -89,6 +89,13 @@ Thread berjalan di dalam **satu proses** dan berbagi heap serta interpreter yang
 
 Untuk produksi, satu thread per request juga sebaiknya dibatasi memakai *thread pool* (mis. `concurrent.futures.ThreadPoolExecutor`) supaya lonjakan pesanan tidak membuat ribuan thread.
 
+### Perbandingan sumber daya (perkiraan)
+| | Proses OS per pesanan (`fork()`) | Thread per pesanan |
+|---|---|---|
+| Ruang memori | Terpisah per proses (interpreter Python ikut terduplikasi) | Berbagi heap dan interpreter dalam satu proses |
+| Biaya pembuatan dan context switch | Besar | Kecil |
+| Perkiraan untuk 100 pesanan | 100 salinan overhead proses | 1 proses + 100 stack kecil |
+
 ### Kenapa container
 Container membungkus program beserta runtime Python yang sama (`python:3.12-slim`), sehingga hasilnya identik di laptop mana pun. Berbeda dengan VM, container berbagi kernel host dan tidak membawa OS penuh, sehingga tetap selaras dengan tujuan menghemat resource server.
 
