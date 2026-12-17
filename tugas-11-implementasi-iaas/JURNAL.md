@@ -1,21 +1,20 @@
 # Jurnal Proses — Tugas 11
 
 ## [diskusi 1] — Memahami kasus dan pembagian tugas
-- Peserta: **[konfirmasi yang hadir:]** Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka / online]**
-- Poin diskusi (draf, **[sesuaikan dengan diskusi sebenarnya]**):
+- Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
+- Media: **tatap muka**
+- Poin diskusi:
   - Perusahaan butuh server Linux kustom berbiaya minimal untuk script otomasi.
   - Container dipakai sebagai simulasi VM, dan batas simulasi itu harus dijelaskan.
 - Pembagian tugas:
-  - **[nama]** → Dockerfile.
-  - **[nama]** → provision.sh.
-  - **[nama]** → pengujian dan eksperimen hapus baris.
+  - **Gusti Rifan** → Dockerfile.
+  - **Gde Andika Ananta Putra 3. Dyandra** → provision.sh.
+  - **Muhammad Rajwa Al Fathan Koessaputra** → pengujian dan eksperimen hapus baris.
   - **Gusti Rifan** → analisis IaaS, container vs VM, dan biaya.
 
 ## Pemilihan skenario otomasi
 - Skenario dipilih: **backup otomatis terjadwal dengan cron**.
 - Alasan: hasilnya mudah dibuktikan (file baru muncul), dan kegagalannya paling merugikan jika tidak terdeteksi.
-- **[tulis alasan lain dari kelompok]**
 
 ## Fungsi tiap bagian `provision.sh`
 | Bagian | Fungsi |
