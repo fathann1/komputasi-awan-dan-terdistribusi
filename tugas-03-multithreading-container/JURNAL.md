@@ -96,7 +96,7 @@ Perilakunya sama seperti tanpa Docker: tanpa lock hasilnya salah dan berubah-uba
 ## Revisi Program
 | Versi | Perubahan | Alasan |
 |---|---|---|
-| v1 → v2 | Memisahkan baca–proses–tulis dan menambah sleep 1 ms di antaranya | v1 → v2 | Memisahkan baca–proses–tulis dan menambah `sleep` 1 ms di antaranya | Dengan `counter += 1` biasa, race condition jarang muncul, dan `sleep` mewakili waktu proses pesanan yang nyata |
+| v1 → v2 | Memisahkan baca–proses–tulis dan menambah sleep 1 ms di antaranya | Dengan counter += 1 biasa, race condition jarang muncul, dan sleep mewakili waktu proses pesanan yang nyata | Memisahkan baca–proses–tulis dan menambah `sleep` 1 ms di antaranya | Dengan `counter += 1` biasa, race condition jarang muncul, dan `sleep` mewakili waktu proses pesanan yang nyata |
 | v2 → v3 | Program menjalankan skenario tanpa lock lalu dengan lock sekaligus dalam satu run | Perbandingan kedua skenario muncul dalam satu output |
 
 ## Review Silang
