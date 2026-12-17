@@ -82,6 +82,8 @@ Alasan berdasarkan karakteristik NIST SP 800-145:
 
 Dasar regulasi: data biometrik termasuk data pribadi yang bersifat **spesifik** (UU 27/2022 tentang Pelindungan Data Pribadi, Pasal 4), dan penyelenggara sistem elektronik lingkup publik wajib mengelola serta menyimpan datanya di wilayah Indonesia (PP 71/2019, Pasal 20). Region Indonesia milik penyedia asing memenuhi syarat *lokasi*, tetapi belum memenuhi syarat *kendali penuh* dari studi kasus. Karena itu data inti tetap di private cloud.
 
+**Kesimpulan kerahasiaan vs skalabilitas:** kebutuhan ini bertabrakan hanya jika semua komponen diperlakukan sama. Kerahasiaan dibutuhkan pada **data**, sedangkan skalabilitas dibutuhkan pada **lapisan akses**. Karena keduanya berada di komponen yang berbeda, keduanya bisa dipenuhi sekaligus dengan memisahkannya. Hybrid dipilih karena hanya model ini yang memungkinkan pemisahan tersebut. Public murni mengorbankan kerahasiaan, Private murni mengorbankan skalabilitas, dan Community tidak cocok secara hukum (lihat bagian 4).
+
 ### 2. Service model per komponen
 
 | Komponen | Model | Lokasi | Alasan |
@@ -93,6 +95,17 @@ Dasar regulasi: data biometrik termasuk data pribadi yang bersifat **spesifik** 
 
 Dari sudut pandang **bank atau kepolisian**, layanan verifikasi NIK terasa seperti SaaS: mereka hanya memakai hasilnya. Respons API untuk KYC cukup **cocok / tidak cocok**, bukan mengirim seluruh data penduduk.
 
+**Pembagian tanggung jawab (shared responsibility):**
+
+| Komponen | Dikelola negara | Dikelola penyedia |
+|---|---|---|
+| Database dan biometrik (IaaS, private) | Seluruhnya: OS, database, enkripsi, kunci HSM, patching, backup | Tidak ada, perangkat keras milik negara |
+| API verifikasi dan gateway (PaaS, private) | Kode aplikasi, konfigurasi, autentikasi, kuota | Tim platform pemerintah mengelola runtime dan scaling |
+| Portal publik (PaaS, public) | Kode portal, aturan cache, pengaturan keamanan | Runtime, OS, dan infrastruktur |
+| Helpdesk dan email (SaaS, public) | Pengaturan akun, hak akses, aturan isi tiket | Seluruh aplikasi dan infrastrukturnya |
+
+Makin ke arah SaaS, makin sedikit yang dikendalikan negara. Karena itu SaaS hanya dipakai untuk fungsi yang tidak menyentuh data pribadi.
+
 ### 3. Risiko spesifik dan mitigasi
 
 | Risiko | Dampak pada data kependudukan | Mitigasi |
@@ -101,6 +114,9 @@ Dari sudut pandang **bank atau kepolisian**, layanan verifikasi NIK terasa seper
 | **Status basi di portal** karena sinkronisasi private → public terlambat | Warga yang KTP-nya sudah diblokir atau sudah pindah domisili masih terlihat berstatus lama, lalu dipakai untuk verifikasi | Public tidak menyimpan salinan. Verifikasi resmi selalu dibaca dari private. Yang boleh basi hanya konten informasi (lihat Tugas 7) |
 | **Kredensial satu instansi bocor** lalu dipakai menyedot data massal | Satu akun dukcapil daerah dapat menjadi pintu ke data seluruh penduduk. Biometrik yang bocor **tidak bisa diganti** seperti kata sandi | mTLS dan MFA per instansi, akses dibatasi per wilayah dan tujuan, kuota harian, alarm jika query melonjak, dan biometrik hanya dicocokkan di dalam private cloud (tidak pernah dikirim keluar) |
 | **Private cloud lumpuh** (ransomware atau bencana di satu pusat data) | Seluruh layanan yang bergantung pada NIK ikut berhenti | Dua pusat data milik negara di zona gempa berbeda, backup offline yang tidak bisa diubah, dan uji pemulihan berkala |
+
+| **Sambungan public → private jadi titik serangan tunggal** (gateway diserang DDoS atau dieksploitasi lewat portal) | Jika gateway jatuh, seluruh layanan verifikasi berhenti. Jika ditembus, penyerang masuk ke private cloud | Gateway di belakang penahan DDoS dan WAF, hanya menerima lalu lintas dari alamat dan format yang dikenal, *rate limiting* per sumber, dan segmentasi jaringan sehingga portal tidak punya jalur ke database |
+| **Ketergantungan pada penyedia public cloud** (*vendor lock-in*, layanan dihentikan, atau terkena sanksi) | Portal, CDN, dan antrean berhenti, sehingga warga tidak bisa mengakses layanan walau data inti aman | Portal dibuat dengan container standar tanpa fitur khusus satu penyedia, ada rencana keluar (*exit plan*), dan halaman statis cadangan di private cloud |
 
 ### 4. Alternatif yang ditolak: Public Cloud murni
 Public cloud paling unggul dalam elastisitas, dan secara teknis mampu menahan lonjakan pemilu. Kami tetap menolaknya karena:
