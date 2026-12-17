@@ -102,3 +102,39 @@ Workflow ada di [`tugas-14-ci-example.yml`](../.github/workflows/tugas-14-ci-exa
 
 **Keterbatasannya:** karena berupa pencocokan teks, secret yang **diubah bentuknya** dapat lolos, misalnya di-base64, dibalik, dipotong, atau dicetak satu karakter per baris. Nilai terstruktur seperti JSON juga berisiko karena yang dikenali adalah keseluruhannya, bukan tiap field di dalamnya. Masking juga tidak berlaku untuk artifact atau data yang dikirim ke server lain. Jadi masking adalah jaring pengaman, bukan izin untuk mencetak secret.
 
+### Bagian 3. Shared Responsibility Model
+
+**1. Siapa bertanggung jawab pada kebocoran access key ini?**
+
+| Aspek | Penyedia cloud | Pengguna (FoodGo) |
+|---|---|---|
+| Keamanan sistem autentikasi | Menjamin kunci tidak bisa ditebak dan kunci yang dicabut segera tidak berlaku | - |
+| **Menyimpan access key** | Menyediakan alat: secret manager, kredensial sementara | **Tidak menaruhnya di kode. Di sinilah kegagalannya terjadi** |
+| Izin yang melekat pada kunci | Menyediakan dan menegakkan IAM | Menentukan izin sekecil mungkin. Kunci admin membuat satu kebocoran menjadi bencana |
+| Deteksi | Menyediakan log akses dan alarm | Mengaktifkan dan **membacanya** |
+| Penanganan | Membantu, kadang membatasi kunci yang ditemukan di repo publik | Mencabut kunci, menilai data yang terakses, memberi tahu pelanggan |
+| Server fisik, hypervisor, jaringan | Sepenuhnya | - |
+
+Kesimpulannya, **kebocoran ini tanggung jawab pengguna**. Dari sisi penyedia, sistem bekerja sebagaimana mestinya: kunci yang sah dipakai dan diterima. Penyedia tidak dapat membedakan pemilik dan pencuri yang memegang kunci yang sama. Pembagiannya sering diringkas sebagai penyedia menjaga keamanan *dari* cloud, pengguna menjaga keamanan *di dalam* cloud.
+
+Batas ini bergeser menurut service model (Tugas 11 dan 12): pada IaaS, patching OS milik kami, sedangkan pada PaaS milik platform. Yang **tidak pernah berpindah** adalah pengelolaan kredensial, hak akses, dan data.
+
+**2. Mengapa `.env` tidak boleh ter-commit?**
+`.env` berisi config asli yang di Tugas 13 dipindahkan dari kode. Jika `.env` ikut ter-commit, perbaikan itu sia-sia: rahasia hanya berpindah file. `.gitignore` di folder ini mencegahnya, dan kami mengujinya (`bukti/02_uji_gitignore.txt` dan `.png`):
+```
+$ git add tugas-14-keamanan-cloud/.env
+The following paths are ignored by one of your .gitignore files:
+tugas-14-keamanan-cloud/.env
+```
+Yang di-commit adalah `.env.example`, yang hanya berisi nama variabel. Batasannya: `.gitignore` **tidak berlaku untuk file yang sudah terlanjur dilacak** (harus `git rm --cached .env`, dan kuncinya tetap harus dicabut), dan bisa dilewati dengan `git add -f`. Karena itu scan otomatis tetap dibutuhkan.
+
+**3. Least privilege**
+Setiap kredensial hanya diberi izin yang benar-benar dibutuhkan. Ukurannya sederhana: *jika kunci ini bocor malam ini, apa yang bisa dilakukan pencurinya?*
+
+| Pemakai kunci FoodGo | Izin yang dibutuhkan | Jika bocor | Jika memakai kunci admin |
+|---|---|---|---|
+| Dashboard laporan | Baca bucket `laporan` | Laporan terbaca | Semua data terhapus, server tambang kripto dinyalakan, tagihan membengkak |
+| Script backup (Tugas 11) | Tulis ke bucket `backup`, tanpa hapus | Muncul file sampah, backup lama aman | Backup dihapus sebelum penyerang meminta tebusan |
+| Workflow CI di repo ini | `contents: read` | Kode terbaca (repo memang publik) | Kode dapat disisipi lalu ter-deploy |
+
+Least privilege tidak mencegah kebocoran, tetapi membatasi **dampaknya**. Praktik pendukungnya: satu kunci per aplikasi supaya dapat dicabut tanpa mematikan yang lain, akun root tidak memiliki access key, dan kredensial sementara (IAM Role) menggantikan kunci permanen jika memungkinkan.
