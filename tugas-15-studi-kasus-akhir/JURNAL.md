@@ -1,13 +1,13 @@
 # Jurnal Proses — Tugas 15
 
 ## [diskusi 1] — Memahami kasus dan pembagian tugas
-- Peserta: **[konfirmasi yang hadir:]** Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka / online]**
-- Poin diskusi (draf, **[sesuaikan dengan diskusi sebenarnya]**):
+- Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
+- Media: tatap muka
+- Poin diskusi:
   - Proyek akhir menggabungkan konsep sistem terdistribusi dengan penyimpanan ala cloud.
   - Yang harus dibuktikan bukan hanya data tersimpan, tetapi data tidak hilang saat ada komponen mati.
 - Pembagian tugas:
-  - **[nama]** → sensor publisher.
+  - **Gusti Rifan** → sensor publisher.
   - **[nama]** → processor dan penyimpanan MinIO.
   - **[nama]** → skenario gangguan.
   - **[nama]** → laporan akhir dan diagram.
@@ -41,7 +41,7 @@ Output lengkap ada di `bukti/01_end_to_end_dan_gangguan.txt`.
 - Bagaimana 15 tugas saling terhubung (dari sudut pandang kelompok kami): draf ada di `README.md` bagian 6. **[sesuaikan dengan pengalaman kelompok]**
 
 ## Review Silang
-* **[nama] mengomentari bagian [nama] (sensor publisher):**
+* **[nama] mengomentari bagian Gusti Rifan (sensor publisher):**
   **[isi komentar]**
 
 * **[nama] mengomentari bagian [nama] (processor dan penyimpanan MinIO):**
