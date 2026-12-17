@@ -44,7 +44,7 @@ Output lengkap ada di `bukti/04_eksperimen_hapus_baris.txt`.
 
 ## Kendala saat build/run
 - Git di Windows mengubah akhir baris menjadi CRLF, yang membuat script bash gagal di container. Dicegah dengan `.gitattributes` (`*.sh text eol=lf`).
-- **[isi kendala yang benar-benar ditemui kelompok]**
+- **Tidak ada**
 
 ## Review Silang
 * **[nama] mengomentari bagian [nama] (Dockerfile):**
