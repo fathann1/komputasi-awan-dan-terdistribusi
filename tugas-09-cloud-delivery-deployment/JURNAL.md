@@ -30,7 +30,7 @@
 | Helpdesk dan email | SaaS | Fungsi umum |
 
 ## Catatan yang perlu dicek kelompok
-- Rujukan UU 27/2022 Pasal 4 dan PP 71/2019 Pasal 20 berasal dari ringkasan dan artikel, belum dibaca dari naskah resminya. **[cek di JDIH sebelum dikumpulkan]**
+- Rujukan UU 27/2022 Pasal 4 dan PP 71/2019 Pasal 20 berasal dari ringkasan dan artikel, belum dibaca dari naskah resminya.
 - Kendala: **tidak ada**
 
 ## Review Silang
