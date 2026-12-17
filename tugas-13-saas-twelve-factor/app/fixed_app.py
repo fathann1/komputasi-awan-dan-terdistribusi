@@ -10,12 +10,7 @@ import sys
 import requests
 
 
-def ambil_config(nama):
-    """Berhenti saat startup jika config belum di-set, bukan gagal di tengah transaksi."""
-    nilai = os.environ.get(nama)
-    if not nilai:
-        sys.exit(f"Config wajib belum di-set: {nama}")
-    return nilai
+
 
 
 DATABASE_URL = ambil_config("DATABASE_URL")

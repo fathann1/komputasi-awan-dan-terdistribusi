@@ -7,7 +7,7 @@
   - Aplikasi SaaS rusak saat dipindahkan karena bergantung pada kondisi laptop developer.
   - Audit dilakukan dengan membaca kode **dan** menjalankan `bad_app.py` di container bersih.
 - Pembagian tugas:
-  - **[nama]** → audit Factor I (Codebase).
+  - **Gusti Rifan** → audit Factor I (Codebase).
   - **[nama]** → audit Factor II (Dependencies).
   - **[nama]** → audit Factor III (Config).
   - **[nama]** → perbaikan `fixed_app.py` dan pengujian.
@@ -34,7 +34,7 @@ Output lengkap ada di `bukti/01_sebelum_dan_sesudah.txt`.
 | Notifikasi ke gateway tiruan | Status 200 |
 
 ## Review Silang
-* **[nama] mengomentari bagian [nama] (audit Factor I (Codebase)):**
+* **[nama] mengomentari bagian Gusti Rifan (audit Factor I (Codebase)):**
   **[isi komentar]**
 
 * **[nama] mengomentari bagian [nama] (audit Factor II (Dependencies)):**
