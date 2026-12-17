@@ -156,3 +156,29 @@ Pelanggan sudah mendapat konfirmasi di langkah 8. Langkah 9 dan seterusnya berja
  
 ---
  
+## 4. Analisis tertulis: kenapa gaya ini mengatasi masalah *coupling* dari Tugas 1.
+ 
+1. **Deploy bisa dilakukan per service.** Tim kurir bisa memperbarui Service Kurir tanpa me-restart Pesanan atau Pembayaran. Selama Service Kurir mati, event `PesananDibayar` dan `PesananSiap` tetap tersimpan di broker dan diproses setelah service kembali hidup. Pesanan baru tetap bisa dibuat.
+2. **Pengirim event tidak perlu mengenal penerimanya.** Service Pesanan cukup mem-publish `PesananDibayar`. Jika suatu saat FoodGo menambah service baru, misalnya Service Poin Loyalitas, service itu cukup subscribe ke event yang sama tanpa mengubah kode Service Pesanan.
+3. **Kegagalan tidak menjalar ke semua modul.** Pada monolit di Tugas 1, satu crash mematikan seluruh aplikasi. Di sini, crash di Service Kurir hanya menunda penugasan kurir, sementara katalog, pemesanan, dan pembayaran tetap berjalan.
+4. **Skalabilitas per service.** Saat promo, hanya Service Pesanan dan Pembayaran yang perlu ditambah instance-nya, tidak perlu menggandakan seluruh aplikasi.
+5. **Solusi Tugas 1 punya tempat yang jelas.** Timeout dan circuit breaker dipasang di API Gateway dan di panggilan sinkron Pesanan → Pembayaran. Retry dengan backoff dan idempotency key dipakai di Service Pembayaran. Proses yang tidak perlu ditunggu dipindah ke jalur asinkron.
+---
+ 
+## 5. Trade-off
+ 
+Arsitektur ini tidak gratis. Kekurangan dan kompleksitas baru yang muncul:
+ 
+| Trade-off | Penjelasan | Cara mengurangi |
+|---|---|---|
+| **Debugging lebih sulit** | Alur pesanan tersebar di beberapa service dan event asinkron. Jika kurir tidak pernah ditugaskan, sulit melacak di mana event hilang atau gagal diproses. | Setiap pesanan membawa *correlation ID* yang dicatat di log semua service, ditambah logging terpusat. |
+| **Data tidak langsung konsisten** | Karena event asinkron, ada jeda saat status pesanan di Service Pesanan belum tahu kurir sudah ditugaskan. Pelanggan bisa sebentar melihat status lama. | Tampilkan status sebagai "sedang diproses" dan perbarui saat event masuk. |
+| **Broker menjadi titik kegagalan baru** | Jika message broker mati, semua komunikasi asinkron berhenti. Ini *single point of failure* baru. | Broker dijalankan dalam cluster (beberapa node) dan pesan disimpan persisten di disk. |
+| **Event bisa terkirim dua kali** | Broker umumnya menjamin pesan sampai *setidaknya sekali* (*at-least-once*), sehingga subscriber bisa menerima event yang sama dua kali, misalnya dua kurir ditugaskan untuk satu pesanan. | Subscriber dibuat idempoten: event yang ID-nya sudah pernah diproses diabaikan. |
+| **Panggilan sinkron masih ada** | Pesanan → Pembayaran tetap sinkron, jadi jika Pembayaran lambat, pembuatan pesanan ikut lambat. | Timeout dan circuit breaker; Pembayaran diberi beberapa instance. |
+| **Biaya dan beban operasional naik** | Ada lebih banyak server, database, broker, dan gateway yang harus di-deploy, dipantau, dan dibayar. Tim butuh kemampuan DevOps yang lebih tinggi. | Pemisahan dilakukan bertahap, dimulai dari modul yang paling sering bermasalah (Pembayaran dan Kurir). |
+| **API Gateway juga bisa menjadi bottleneck** | Semua request lewat gateway. | Gateway dijalankan beberapa instance di belakang load balancer. |
+
+## 6. Kesimpulan
+
+ Masalah utama FoodGo pada Tugas 1 adalah tight coupling pada aplikasi monolitik, di mana semua modul (pesanan, pembayaran, notifikasi kurir, dan katalog resto) dideploy bersama sehingga satu pembaruan atau satu crash dapat menyebabkan downtime total, dan untuk mengatasinya kelompok kami memilih kombinasi SOA dan Publish-Subscribe: SOA dipakai untuk service inti (Pesanan, Pembayaran, dan Katalog Resto) yang masing-masing memiliki database sendiri dan berkomunikasi secara sinkron karena langkah seperti cek menu dan pembayaran membutuhkan jawaban langsung, sedangkan Publish-Subscribe dipakai untuk kejadian setelah pesanan dibayar (notifikasi resto, penugasan kurir, dan notifikasi pelanggan) yang berjalan secara asinkron lewat message broker, sehingga pelanggan sudah mendapat konfirmasi pesanan tanpa menunggu resto atau kurir dan tim kurir maupun tim resto dapat melakukan deploy tanpa mengganggu alur pemesanan. Dari sisi coupling, kombinasi ini memberikan deploy per service, pengirim event yang tidak perlu mengenal penerimanya, kegagalan yang tidak menjalar ke modul lain, skalabilitas per service, serta penempatan solusi Tugas 1 (timeout, circuit breaker, retry, dan idempotency key) yang lebih jelas, namun tetap membawa trade-off berupa debugging yang lebih sulit, data yang tidak langsung konsisten, broker sebagai titik kegagalan baru, event yang dapat terkirim lebih dari sekali, panggilan sinkron dari Service Pesanan ke Service Pembayaran yang masih rawan, serta biaya dan beban operasional yang meningkat, yang dapat dikurangi dengan correlation ID dan logging terpusat, cluster broker dengan penyimpanan persisten, subscriber yang idempoten, timeout dan circuit breaker, serta penerapan bertahap mulai dari modul yang paling sering bermasalah (Pembayaran dan Kurir). Dengan demikian, kombinasi SOA dan Publish-Subscribe merupakan pilihan yang paling sesuai untuk FoodGo karena manfaat berupa keandalan, fleksibilitas deploy, dan skalabilitas lebih besar daripada kompleksitas tambahan, selama risiko operasionalnya dikelola dengan baik.
