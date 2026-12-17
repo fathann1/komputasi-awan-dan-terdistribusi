@@ -1,16 +1,16 @@
 # Jurnal Proses — Tugas 10
 
 ## [diskusi 1] — Memahami kasus dan pembagian tugas
-- Peserta: **[konfirmasi yang hadir:]** Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka / online]**
-- Poin diskusi (draf, **[sesuaikan dengan diskusi sebenarnya]**):
+- Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
+- Media: **tatap muka**
+- Poin diskusi:
   - Server tunggal TicketGo kehabisan koneksi dan CPU. Load balancer membagi beban ke beberapa instance identik.
   - Supaya horizontal dan vertical dapat dibandingkan, total CPU harus dibatasi dan beban harus memakai CPU, bukan hanya `sleep`.
 - Pembagian tugas:
   - **Gusti Rifan** → aplikasi dan konfigurasi Nginx.
-  - **[nama]** → load test.
-  - **[nama]** → skenario scale-up, vertical, dan instance mati.
-  - **[nama]** → analisis README.
+  - **Gde Andika Ananta Putra** → load test.
+  - **Dyandra Alifyan Nugroho** → skenario scale-up, vertical, dan instance mati.
+  - **Muhammad Rajwa Al Fathan Koessaputra** → analisis README.
 
 ## Setup Nginx & multi-instance
 - `upstream app_backend` tanpa directive tambahan, sehingga memakai round-robin.
