@@ -1,16 +1,16 @@
 # Jurnal Proses — Tugas 12
 
 ## [diskusi 1] — Memahami kasus dan pembagian tugas
-- Peserta: **[konfirmasi yang hadir:]** Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka / online]**
-- Poin diskusi (draf, **[sesuaikan dengan diskusi sebenarnya]**):
+- Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
+- Media: **tatap muka**
+- Poin diskusi:
   - Pengembang FoodGo ingin fokus ke kode tanpa mengurus OS dan web server.
   - Platform harus gratis tanpa kartu kredit.
 - Pembagian tugas:
-  - **[nama]** → aplikasi Flask.
-  - **[nama]** → deploy ke platform.
+  - **Gde Andika Ananta Putra** → aplikasi Flask.
+  - **Dyandra Alifyan Nugroho** → deploy ke platform.
   - **Gusti Rifan** → tabel tanggung jawab PaaS vs IaaS.
-  - **[nama]** → analisis library OS khusus.
+  - **Muhammad Rajwa Al Fathan Koessaputra** → analisis library OS khusus.
 
 ## Platform PaaS dipilih
 - Nama platform & alasan: **Render**. Tidak meminta kartu kredit, terhubung langsung ke GitHub, HTTPS otomatis, dan menerima `Dockerfile` jika suatu saat butuh library OS.
