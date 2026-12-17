@@ -64,7 +64,34 @@ Pakai lock: True | Pesanan diproses: 100 dari 100 | waktu 0.159 s
 
 Bukti: `bukti/log_tanpa_vs_dengan_lock.txt`, `bukti/Tanpa_Lock.png`, `bukti/tanpa_lock1.png`, `bukti/pake_lock.png`.
 
+## [diskusi 3] — Kontainerisasi dengan Docker
+- Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
+- Media: **[tatap muka]**
+- Poin diskusi:
+  - Memilih base image `python:3.12-slim` agar versi Python sama dengan yang dipakai saat percobaan lokal, dan image tetap kecil.
+  - `requirements.txt` dibiarkan kosong karena program hanya memakai standard library. Baris `pip install` tetap dipertahankan supaya mudah jika nanti ada dependency.
+  - `CMD` memakai `python -u` supaya output `print` tidak tertahan di buffer dan langsung muncul di `docker logs`.
+  - Membandingkan container dengan VM: container berbagi kernel host dan tidak membawa OS penuh, sehingga tetap sejalan dengan tujuan menghemat resource server.
 
+### Eksekusi di Docker
+Image di-build dengan `docker build -t foodgo-order-sim .` lalu dijalankan dengan `docker run --rm foodgo-order-sim` (Docker 29.10.1). Log 3 kali run (lengkap di `bukti/log_docker.txt`):
+
+```
+Pakai lock: False | Pesanan diproses: 13 dari 100 | waktu 0.017 s
+Pakai lock: True | Pesanan diproses: 100 dari 100 | waktu 0.116 s
+Pakai lock: False | Pesanan diproses: 14 dari 100 | waktu 0.018 s
+Pakai lock: True | Pesanan diproses: 100 dari 100 | waktu 0.121 s
+Pakai lock: False | Pesanan diproses: 12 dari 100 | waktu 0.015 s
+Pakai lock: True | Pesanan diproses: 100 dari 100 | waktu 0.118 s
+```
+
+Perilakunya sama seperti tanpa Docker: tanpa lock hasilnya salah dan berubah-ubah, dengan lock selalu 100. Angka tanpa lock sedikit berbeda (12–14 vs 7–8) kemungkinan karena penjadwalan thread di Linux dalam container berbeda dari Windows
+
+### Kendala Docker
+| Kendala | Penyebab | Solusi |
+|---|---|---|
+| Jumlah pesanan tanpa lock di Docker (12–14 dari 100) berbeda dari run lokal (7–8 dari 100) | Kemungkinan penjadwalan thread di Linux (container) berbeda dari Windows. Ini dugaan, belum diuji di Linux lokal | Bukan bug. Race condition memang bergantung pada penjadwalan, dan dengan lock hasilnya tetap 100 dari 100 di kedua lingkungan |
+| Output tidak langsung muncul di log container | `print` di-buffer saat tidak berjalan di terminal interaktif | `CMD` memakai `python -u` |
 
 ## Revisi Program
 | Versi | Perubahan | Alasan |
