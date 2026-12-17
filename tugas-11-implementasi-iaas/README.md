@@ -120,6 +120,18 @@ Distribusinya berbeda, tetapi **kernelnya sama persis**: kernel WSL2 milik Docke
 - OS berbeda dari kernel host, mis. Windows Server di host Linux;
 - pengalaman IaaS yang lengkap: security group, IP publik, kunci SSH, snapshot disk, dan instance yang benar-benar ditagih per jam.
 
+**Simulasi vs IaaS asli:**
+
+| Aspek | Simulasi Docker (tugas ini) | IaaS asli (EC2) |
+|---|---|---|
+| Kernel | Dipakai bersama host (WSL2) | Milik instance sendiri |
+| Boot dan init | Tanpa boot OS, script jadi proses utama | Boot penuh, systemd menyalakan cron |
+| Akses | `docker exec` | SSH dengan key pair |
+| Jaringan | Bridge Docker, tanpa IP publik | VPC, security group, IP publik opsional |
+| Penyimpanan | Hilang saat container dihapus (kecuali volume) | Disk EBS tetap ada, bisa di-snapshot |
+| Biaya | Nol | Ditagih per jam instance, disk, dan IPv4 |
+| Cara memulai otomasi | `ENTRYPOINT` | data kita |
+
 **Keterbatasan backup kami:** hasil backup berada di disk yang sama dengan data asli. Kalau "VM" hilang, keduanya ikut hilang. Di produksi, arsip harus dikirim ke tempat lain, mis. object storage seperti S3.
 
 ### 3. Estimasi biaya di AWS EC2
