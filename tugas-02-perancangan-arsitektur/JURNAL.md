@@ -2,7 +2,7 @@
 
 ## [tanggal 31 oktober 2026 diskusi 1] — Pemilihan gaya arsitektur dan pembagian tugas
 - Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka]**
+- Media: tatap muka
 - Poin diskusi:
   - Membaca ulang studi kasus: masalah utama FoodGo adalah semua modul (pesanan, pembayaran, notifikasi kurir, katalog resto) berjalan dalam satu aplikasi monolitik, sehingga satu deploy membuat semua modul ikut restart.
   - Menghubungkan dengan hasil Tugas 1: pitfall *The Network Is Reliable*, *Latency Is Zero*, dan *Single Point of Failure* harus punya tempat penyelesaian yang jelas di arsitektur baru.
