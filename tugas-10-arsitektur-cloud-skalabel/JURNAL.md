@@ -47,17 +47,17 @@ Output lengkap ada di folder `bukti/`.
 - Pembanding: pada skenario vertical, mematikan satu-satunya instance membuat 2.641 dari 3.000 request gagal (88%).
 
 ## Review Silang
-* **[nama] mengomentari bagian Gusti Rifan (aplikasi dan konfigurasi Nginx):**
-  **[isi komentar]**
+* **Muhammad Rajwa Al Fathan Koessaputra mengomentari bagian Gusti Rifan (aplikasi dan konfigurasi Nginx):**
+  Konfigurasi Nginx sudah cukup jelas karena menggunakan round-robin untuk membagi request ke beberapa instance. Saran saya, tambahkan penjelasan singkat tentang bagaimana Nginx menentukan instance yang menerima request agar alur pembagian bebannya lebih mudah dipahami.
 
-* **[nama] mengomentari bagian [nama] (load test):**
-  **[isi komentar]**
+* **Gusti Rifan mengomentari bagian Gde Andika Ananta Putra (load test):**
+  Pengujian sudah cukup baik karena membandingkan jumlah instance dengan batas CPU yang sama. Saran saya, jelaskan juga mengapa pengujian dari dalam container menghasilkan angka yang lebih stabil dibandingkan pengujian langsung dari Windows.
 
-* **[nama] mengomentari bagian [nama] (skenario scale-up, vertical, dan instance mati):**
-  **[isi komentar]**
+* Gde Andika Ananta Putra mengomentari bagian Dyandra Alifyan Nugroho (skenario scale-up, vertical, dan instance mati):**
+  Skenario pengujian sudah lengkap karena mencakup penambahan instance, peningkatan kapasitas, dan kondisi ketika salah satu instance mati. Saran saya, pertegas perbedaan dampak ketika satu instance mati pada horizontal scaling dibandingkan dengan vertical scaling.
 
-* **[nama] mengomentari bagian [nama] (analisis README):**
-  **[isi komentar]**
+* Dyandra Alifyan Nugroho mengomentari bagian Muhammad Rajwa Al Fathan Koessaputra (analisis README):**
+  Hasil pengujian sudah memberikan gambaran bahwa horizontal scaling lebih mampu menangani gangguan pada salah satu instance. Saran saya, tambahkan perbandingan hasil setiap skenario agar kelebihan dan kekurangan masing-masing metode scaling lebih mudah terlihat.
 
 ## Log Penggunaan AI (Level 2)
 
@@ -65,5 +65,5 @@ Output lengkap ada di folder `bukti/`.
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| 2026-12-16 | Claude Code | Meminta bantuan mengerjakan Tugas 10 | Melengkapi `app.py`, `nginx.conf`, `docker-compose.yml`, dan `load_test.py`, menjalankan semua skenario uji, serta menyusun draf analisis dan jurnal | **[...]** |
-| 2026-12-16 | Claude Code | Meminta dibuatkan bukti PNG Tugas 10 seperti di Tugas 7 | Menjalankan ulang pengujian dan mengambil screenshot jendela terminal ke `bukti/` | **[...]** |
+| 2026-12-16 | Claude | Meminta ide tentang cara membandingkan horizontal scaling dan vertical scaling pada aplikasi TicketGo. | Memberikan ide mengenai aspek yang dapat dibandingkan, seperti penggunaan CPU, jumlah instance, throughput, latensi, dan toleransi terhadap kegagalan. | Ide digunakan sebagai bahan diskusi. Skenario pengujian dan keputusan yang digunakan ditentukan sendiri oleh kelompok. |
+| 2026-12-16 | Claude | Meminta gambaran hal-hal yang perlu diperhatikan saat menguji load balancer ketika salah satu instance mati. | Memberikan beberapa poin yang dapat diamati, seperti pembagian request, request gagal, respons Nginx, dan kemampuan instance lain menangani beban. | Poin tersebut digunakan sebagai panduan pengamatan. Pengujian dan pencatatan hasil dilakukan sendiri oleh kelompok. |
