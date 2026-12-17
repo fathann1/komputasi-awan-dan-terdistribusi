@@ -86,3 +86,53 @@ docker exec vm ls -l /data/backup     # dari terminal lain
 
 Setiap file `.txt` di `bukti/` punya screenshot terminal dengan nama yang sama (`.png`), diambil dari pengujian ulang.
 
+### 1. Mengapa ini IaaS
+
+| Lapisan | IaaS (tugas ini) | PaaS (Tugas 12) | SaaS |
+|---|---|---|---|
+| Aplikasi dan script | **Kami**: `provision.sh` | Kami | Penyedia |
+| Runtime dan tool | **Kami**: memasang `cron` lewat `apt-get` | Penyedia | Penyedia |
+| Sistem operasi | **Kami**: memilih Ubuntu 22.04, patching, isi `/etc/cron.d` | Penyedia | Penyedia |
+| Virtualisasi, server, jaringan, listrik | Penyedia (di simulasi: Docker dan laptop) | Penyedia | Penyedia |
+
+Script ini membutuhkan akses root untuk memasang paket dan menulis ke `/etc/cron.d`. Di PaaS akses itu umumnya tidak tersedia, sedangkan di SaaS kita hanya memakai aplikasi jadi. Konsekuensinya, kalau Ubuntu 22.04 punya celah keamanan, **kami** yang harus memperbarui image, bukan penyedia.
+
+### 2. Docker container vs VM sungguhan
+Kami memeriksa kernel dari dalam dua container berbeda:
+
+| Container | OS | `uname -r` |
+|---|---|---|
+| `foodgo-custom-vm` | Ubuntu 22.04 | `6.18.58.1-microsoft-standard-WSL2` |
+| `alpine` | Alpine | `6.18.58.1-microsoft-standard-WSL2` |
+
+Distribusinya berbeda, tetapi **kernelnya sama persis**: kernel WSL2 milik Docker Desktop. Jadi yang "Ubuntu" hanya file dan programnya. Pada dua VM sungguhan, masing-masing punya kernel sendiri.
+
+| Aspek | Container | VM |
+|---|---|---|
+| Isolasi | Namespace dan cgroup, kernel bersama. Celah kernel dapat berdampak ke semua container | Hypervisor, kernel terpisah |
+| Overhead | Kecil: tidak ada boot OS, image kami 119 MB | Lebih besar: boot OS penuh, RAM dan disk untuk tiap kernel |
+| Init dan service | Proses utama tunggal. Cron harus dinyalakan sendiri oleh script | systemd menyalakan cron secara otomatis |
+| Penyimpanan | Hilang saat container dihapus, kecuali memakai volume | Disk tetap ada setelah reboot |
+| Cocok untuk | Microservice, CI, aplikasi stateless yang sering di-deploy | Kernel atau OS khusus, isolasi kuat antar-penyewa, aplikasi lama |
+
+**Simulasi ini tidak cukup jika** perusahaan membutuhkan:
+- modul atau versi kernel khusus (mis. driver perangkat, modul VPN), karena container tidak bisa mengganti kernel;
+- OS berbeda dari kernel host, mis. Windows Server di host Linux;
+- pengalaman IaaS yang lengkap: security group, IP publik, kunci SSH, snapshot disk, dan instance yang benar-benar ditagih per jam.
+
+**Keterbatasan backup kami:** hasil backup berada di disk yang sama dengan data asli. Kalau "VM" hilang, keduanya ikut hilang. Di produksi, arsip harus dikirim ke tempat lain, mis. object storage seperti S3.
+
+### 3. Estimasi biaya di AWS EC2
+Beban script sangat ringan (menit-an, file kecil), sehingga instance terkecil sudah cukup: **t2.micro** (1 vCPU, 1 GB RAM), Ubuntu 22.04, disk 8 GB.
+
+| Komponen (us-east-1, on-demand, 730 jam) | Tarif | Per bulan |
+|---|---|---|
+| t2.micro Linux | $0,0116/jam | $8,47 |
+| Disk EBS gp3 8 GB | $0,08/GB | $0,64 |
+| IPv4 publik | $0,005/jam | $3,65 |
+| **Total** | | **± $12,76** |
+
+Angka ini perkiraan; region Jakarta biasanya lebih mahal dan tarif perlu dicek ulang di AWS Pricing Calculator. Catatan penting:
+- Free tier lama (750 jam/bulan selama 12 bulan) hanya untuk akun yang dibuat **sebelum 15 Juli 2025**. Akun baru mendapat kredit $100, ditambah hingga $100 dari aktivitas awal, dan paket gratisnya berakhir setelah 6 bulan atau saat kredit habis.
+- IPv4 publik dapat dihilangkan karena script ini tidak menerima koneksi dari luar, sehingga biayanya turun menjadi sekitar $9.
+- Untuk tugas yang hanya berjalan beberapa detik per hari, VM yang menyala 24 jam sebenarnya boros. Fungsi serverless terjadwal (mis. EventBridge + Lambda) bisa lebih murah, dengan syarat tidak butuh akses OS.
