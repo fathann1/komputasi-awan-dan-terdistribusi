@@ -46,6 +46,8 @@ Output lengkap ada di `bukti/output_simulasi.txt`.
 
 ## Review Silang
 
+* **Muhammad Rajwa Al Fathan Koessaputra mengomentari bagian Gusti Rifan (hashing & struktur ring):**
+  Penggunaan fungsi hash dan struktur ring sudah sesuai dengan konsep Chord. Pembagian successor, predecessor, dan finger table membantu setiap node mengetahui posisi node lain dalam jaringan. Penanganan wrap-around juga penting karena pencarian dalam ring tidak selalu berjalan secara berurutan dari ID kecil ke besar. Saran: tambahkan penjelasan atau contoh perhitungan hash agar proses pemetaan ID kurir dan node lebih mudah dipahami.
 
 * **Gusti Rifan mengomentari bagian Gde Andika Ananta Putra (lookup):**
   Fungsi find_successor dan lookup sudah sesuai dengan tujuan Chord, yaitu menemukan node yang bertanggung jawab atas suatu key tanpa harus menggunakan server pusat. Penanganan interval yang melewati angka 0 juga sudah diperhatikan sehingga key tetap bisa ditemukan meskipun terjadi wrap-around. Saran: tambahkan pengujian lookup untuk beberapa key yang berada di dekat batas ring agar hasil pencarian semakin meyakinkan.
