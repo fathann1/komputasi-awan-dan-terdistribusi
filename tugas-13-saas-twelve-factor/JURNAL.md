@@ -15,12 +15,10 @@
 ## Proses audit
 - Langsung terlihat: password di `DATABASE_URL`, `PAYMENT_API_KEY`, `LOG_PATH`, dan tidak adanya `requirements.txt`.
 - Lebih mudah terlewat: URL payment gateway di dalam fungsi, dan `print(DATABASE_URL)` yang membocorkan password ke log.
-- Temuan awal vs setelah diskusi ulang menurut kelompok: **[isi]**
 
 ## Proses perbaikan
 - **Nilai bawaan atau berhenti?** Dipilih berhenti saat startup, supaya aplikasi tidak diam-diam memakai config yang salah.
 - **Path log di environment variable atau stdout?** Dipilih stdout, sehingga tidak ada path yang perlu diatur.
-- Kendala saat membuat `fixed_app.py`: **[isi kendala yang benar-benar ditemui]**
 
 ## Pengujian
 Output lengkap ada di `bukti/01_sebelum_dan_sesudah.txt`.
