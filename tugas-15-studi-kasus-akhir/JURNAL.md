@@ -8,19 +8,17 @@
   - Yang harus dibuktikan bukan hanya data tersimpan, tetapi data tidak hilang saat ada komponen mati.
 - Pembagian tugas:
   - **Gusti Rifan** → sensor publisher.
-  - **[nama]** → processor dan penyimpanan MinIO.
-  - **[nama]** → skenario gangguan.
-  - **[nama]** → laporan akhir dan diagram.
+  - **Gde Andika Ananta Putra** → processor dan penyimpanan MinIO.
+  - **Dyandra Alifyan Nugroho** → skenario gangguan.
+  - **Muhammad Rajwa Al Fathan Koessaputra** → laporan akhir dan diagram.
 
 ## Pemilihan konsep integrasi
 - Konsep yang dipilih: **Message Queue (Tugas 4)**.
 - Alasan: sensor tidak bisa menunggu storage. Bully dan DHT berguna saat gateway sudah banyak, sedangkan prototipe ini baru punya satu jalur.
-- **[tulis argumen lain yang muncul di kelompok]**
 
 ## Kendala end-to-end
 - Image `minio/minio` sudah ditarik dari Docker Hub, dan di quay.io ditolak tanpa login. Diganti dengan build MinIO dari Chainguard.
 - Nama object awalnya memakai waktu simpan. Jika RabbitMQ mengirim ulang pesan, akan muncul object ganda. Diganti menjadi waktu baca sensor.
-- **[isi kendala yang benar-benar ditemui kelompok]**
 
 ## Skenario gangguan
 Output lengkap ada di `bukti/01_end_to_end_dan_gangguan.txt`.
