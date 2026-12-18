@@ -7,7 +7,7 @@
 | Gusti Rifan | 103072400150 | Pitfall 1: The Network Is Reliable |
 | Gde Andika Ananta Putra | 103072400161 | Pitfall 2: Latency Is Zero |
 | Dyandra Alifyan Nugroho | 103072400014 | Pitfall 3: Single Point of Failure |
-| Muhammad Rajwa Al Fathan Koessaputra | 103072400113 | Kesimpulan kelompok dan review silang |
+| Muhammad Rajwa Al Fathan Koessaputra | 103072400113 | Kesimpulan kelompok |
 
 ---
 

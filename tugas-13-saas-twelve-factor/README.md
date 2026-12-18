@@ -65,6 +65,24 @@ Laporan lengkap ada di [`AUDIT-TEMPLATE.md`](AUDIT-TEMPLATE.md).
 | II. Dependencies | `requests` dipakai tanpa dideklarasikan | `requirements.txt` terkunci, termasuk dependency turunan |
 | III. Config | Password database, kunci `sk_live_`, URL gateway, dan path log hardcoded. Password juga dicetak ke log | Environment variable, berhenti jika belum di-set, log ke stdout |
 
+### Isi file di `app/`
+
+| File | Fungsi | Di-commit? |
+|---|---|---|
+| `bad_app.py` | Versi bermasalah, dibiarkan apa adanya sebagai bukti "before" | Ya |
+| `fixed_app.py` | Versi perbaikan: config dari `os.environ`, berhenti jika variabel kurang | Ya |
+| `requirements.txt` | Dependency dengan versi terkunci, termasuk dependency turunan | Ya |
+| `.env.example` | Daftar nama variabel dengan nilai contoh (bukan rahasia asli) | Ya |
+| `.env` | Nilai sebenarnya di mesin masing-masing | **Tidak** (ada di `.gitignore`) |
+
+**Variabel environment yang dipakai `fixed_app.py`:** (perkiraan, sesuaikan)
+
+| Variabel | Pengganti di `bad_app.py` | Wajib? |
+|---|---|---|
+| `DB_PASSWORD` | Password database yang tertulis di kode | Ya |
+| `PAYMENT_API_KEY` | Kunci `sk_live_...` | Ya |
+| `PAYMENT_API_URL` | URL gateway pembayaran | Ya |
+
 Hasil uji di container bersih (`bukti/01_sebelum_dan_sesudah.txt`, screenshot `bukti/01_sebelum_bad_app.png` dan `bukti/02_sesudah_fixed_app.png`):
 
 | Uji | Hasil |
@@ -77,10 +95,35 @@ Hasil uji di container bersih (`bukti/01_sebelum_dan_sesudah.txt`, screenshot `b
 
 **Kaitan dengan SaaS:** penyedia SaaS menjalankan satu aplikasi di banyak lingkungan dan melakukan deploy berkali-kali sehari. Jika setiap lingkungan membutuhkan kode yang sedikit berbeda, kesalahan "jalan di laptop saya" akan berulang di setiap deploy.
 
+### Cara menjalankan
+
+**Prasyarat**
+- Docker Desktop (atau Docker Engine) berjalan. Cek dengan `docker --version`.
+- Koneksi internet untuk pertama kali (mengunduh `python:3.12-slim` dan paket `pip`).
+- Jalankan dari folder `tugas-13-saas-twelve-factor/app`.
+
+**A. Uji "sebelum" (`bad_app.py`)**
 ```bash
 cd app
-pip install -r requirements.txt
+# 1. Tanpa persiapan: gagal karena requests tidak terpasang
+docker run --rm -v "${PWD}:/app" -w /app python:3.12-slim python bad_app.py
+
+# 2. Setelah requests dipasang manual: gagal karena path laptop developer tidak ada
+docker run --rm -v "${PWD}:/app" -w /app python:3.12-slim \
+  sh -c "pip install -q requests && python bad_app.py"
+```
+
+**B. Uji "sesudah" (`fixed_app.py`)**
+```bash
 cp .env.example .env            # lalu isi nilainya
+# 3. Tanpa config: berhenti dengan pesan variabel yang kurang
+docker run --rm -v "${PWD}:/app" -w /app python:3.12-slim \
+  sh -c "pip install -q -r requirements.txt && python fixed_app.py"
+
+# 4. Dengan config: berjalan
 docker run --rm --env-file .env -v "${PWD}:/app" -w /app python:3.12-slim \
   sh -c "pip install -q -r requirements.txt && python fixed_app.py"
 ```
+
+### Kesimpulan
+Tiga pelanggaran di `bad_app.py` (kode khusus satu lingkungan, dependency tidak dideklarasikan, config hardcoded) membuat aplikasi gagal begitu dipindah dari laptop developer ke container bersih. `fixed_app.py` menyelesaikannya dengan satu kode yang dikonfigurasi lewat environment variable, dependency terkunci di `requirements.txt`, dan penghentian dini jika config belum lengkap. Prinsip ini penting bagi SaaS karena deploy berulang di banyak lingkungan hanya aman jika kode yang sama bisa berjalan di mana saja.

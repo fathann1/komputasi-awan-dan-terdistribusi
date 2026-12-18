@@ -89,5 +89,22 @@ Thread berjalan di dalam **satu proses** dan berbagi heap serta interpreter yang
 
 Untuk produksi, satu thread per request juga sebaiknya dibatasi memakai *thread pool* (mis. `concurrent.futures.ThreadPoolExecutor`) supaya lonjakan pesanan tidak membuat ribuan thread.
 
+### Perbandingan sumber daya (perkiraan)
+| | Proses OS per pesanan (`fork()`) | Thread per pesanan |
+|---|---|---|
+| Ruang memori | Terpisah per proses (interpreter Python ikut terduplikasi) | Berbagi heap dan interpreter dalam satu proses |
+| Biaya pembuatan dan context switch | Besar | Kecil |
+| Perkiraan untuk 100 pesanan | 100 salinan overhead proses | 1 proses + 100 stack kecil |
+
 ### Kenapa container
 Container membungkus program beserta runtime Python yang sama (`python:3.12-slim`), sehingga hasilnya identik di laptop mana pun. Berbeda dengan VM, container berbagi kernel host dan tidak membawa OS penuh, sehingga tetap selaras dengan tujuan menghemat resource server.
+
+### Hasil di dalam container
+Program dijalankan dengan `docker build -t foodgo-order-sim .` lalu `docker run --rm foodgo-order-sim`, dan perilakunya sama seperti tanpa Docker: tanpa lock hasilnya salah dan berubah-ubah, dengan lock selalu 100 dari 100. Angka tanpa lock berbeda (12–14 vs 7–8), kemungkinan karena penjadwalan thread di Linux (container) berbeda dari Windows. Ini masih dugaan dan belum diuji di Linux lokal (mis. WSL).
+
+### Perbaikan lanjutan untuk Docker
+- Menambahkan `.dockerignore` (mis. `bukti/`, `__pycache__/`) agar build context kecil.
+- Menjalankan program sebagai non-root user di dalam container.
+
+### Kesimpulan
+Multithreading dengan sinkronisasi yang tepat menjawab masalah FoodGo: server tidak lagi membuat satu proses berat per pesanan, melainkan satu thread ringan di satu proses sehingga memori jauh lebih hemat. Race condition akibat berbagi memori diatasi dengan `threading.Lock()`, dengan critical section sekecil mungkin supaya konkurensi tetap terjaga. Container memastikan hasil yang sama di lingkungan mana pun tanpa membawa OS penuh seperti VM.

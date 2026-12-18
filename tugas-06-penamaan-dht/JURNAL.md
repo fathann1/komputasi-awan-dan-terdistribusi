@@ -9,9 +9,9 @@
   - Skeleton `src/chord_simulation.py` tidak ada di repo, sehingga fungsi hash dan struktur ring juga harus dibuat sendiri.
 - Pembagian tugas:
   - **Gusti Rifan** → hashing dan struktur ring (successor, predecessor, finger table).
-  - **[nama]** → `find_successor` / `lookup`.
-  - **[nama]** → `join` dan `leave`.
-  - **[nama]** → diagram ring, penelusuran manual, dan analisis README.
+  - **Gde Andika Ananta Putra** → `find_successor` / `lookup`.
+  - **Dyandra Alifyan Nugroho** → `join` dan `leave`.
+  - **Muhammad Rajwa Al Fathan Koessaputra** → diagram ring, penelusuran manual, dan analisis README.
 
 ## Implementasi find_successor
 - Hal yang perlu diwaspadai, yaitu wrap-around: perbandingan interval biasa (`a < x <= b`) gagal untuk interval yang melewati 0. Contohnya, Node-A (40) bertanggung jawab atas (209, 40], yang mencakup 210–255 dan 0–40. Dengan perbandingan biasa, KURIR-002 (hash 6) tidak akan ditemukan pemiliknya. Karena itu dibuat fungsi `di_antara(x, a, b)` yang membedakan dua kasus. Jika `a < b`, interval normal. Jika tidak, interval melewati 0, sehingga `x > a or x <= b`. Fungsi ini dipakai di lookup, finger table, dan join.
@@ -45,6 +45,7 @@ Output lengkap ada di `bukti/output_simulasi.txt`.
 - **Tambahan, IP kurir berubah:** KURIR-003 pindah ke `172.16.9.88`. Update hanya dikirim ke Node-D (penanggung jawabnya), dan lookup berikutnya langsung mengembalikan IP baru.
 
 ## Review Silang
+
 * **Muhammad Rajwa Al Fathan Koessaputra mengomentari bagian Gusti Rifan (hashing & struktur ring):**
   Penggunaan fungsi hash dan struktur ring sudah sesuai dengan konsep Chord. Pembagian successor, predecessor, dan finger table membantu setiap node mengetahui posisi node lain dalam jaringan. Penanganan wrap-around juga penting karena pencarian dalam ring tidak selalu berjalan secara berurutan dari ID kecil ke besar. Saran: tambahkan penjelasan atau contoh perhitungan hash agar proses pemetaan ID kurir dan node lebih mudah dipahami.
 

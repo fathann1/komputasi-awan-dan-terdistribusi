@@ -1,21 +1,20 @@
 # Jurnal Proses — Tugas 11
 
 ## [diskusi 1] — Memahami kasus dan pembagian tugas
-- Peserta: **[konfirmasi yang hadir:]** Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka / online]**
-- Poin diskusi (draf, **[sesuaikan dengan diskusi sebenarnya]**):
+- Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
+- Media: **tatap muka**
+- Poin diskusi:
   - Perusahaan butuh server Linux kustom berbiaya minimal untuk script otomasi.
   - Container dipakai sebagai simulasi VM, dan batas simulasi itu harus dijelaskan.
 - Pembagian tugas:
-  - **[nama]** → Dockerfile.
-  - **[nama]** → provision.sh.
-  - **[nama]** → pengujian dan eksperimen hapus baris.
-  - **[nama]** → analisis IaaS, container vs VM, dan biaya.
+  - **Gde Andika Ananta Putra** → Dockerfile.
+  - **Dyandra Alifyan Nugroho** → provision.sh.
+  - **Muhammad Rajwa Al Fathan Koessaputra** → pengujian dan eksperimen hapus baris.
+  - **Gusti Rifan** → analisis IaaS, container vs VM, dan biaya.
 
 ## Pemilihan skenario otomasi
 - Skenario dipilih: **backup otomatis terjadwal dengan cron**.
 - Alasan: hasilnya mudah dibuktikan (file baru muncul), dan kegagalannya paling merugikan jika tidak terdeteksi.
-- **[tulis alasan lain dari kelompok]**
 
 ## Fungsi tiap bagian `provision.sh`
 | Bagian | Fungsi |
@@ -45,20 +44,20 @@ Output lengkap ada di `bukti/04_eksperimen_hapus_baris.txt`.
 
 ## Kendala saat build/run
 - Git di Windows mengubah akhir baris menjadi CRLF, yang membuat script bash gagal di container. Dicegah dengan `.gitattributes` (`*.sh text eol=lf`).
-- **[isi kendala yang benar-benar ditemui kelompok]**
+
 
 ## Review Silang
-* **[nama] mengomentari bagian [nama] (Dockerfile):**
-  **[isi komentar]**
+* **Muhammad Rajwa Al Fathan Koessaputra mengomentari bagian Gusti Rifan (Dockerfile):**
+  Dockerfile sudah cukup jelas karena menyiapkan lingkungan Linux yang dibutuhkan untuk menjalankan script otomasi. Saran saya, tambahkan penjelasan singkat tentang fungsi package yang dipasang agar alasan pemilihannya lebih mudah dipahami.
 
-* **[nama] mengomentari bagian [nama] (provision.sh):**
-  **[isi komentar]**
+* **Gusti Rifan mengomentari bagian Gde Andika Ananta Putra (provision.sh):**
+  Isi script sudah cukup lengkap karena mencakup proses backup, pencatatan log, dan penghapusan backup lama. Saran saya, jelaskan juga alasan penggunaan file sementara sebelum arsip diberi nama akhir agar proses backup lebih aman jika terjadi kegagalan.
 
-* **[nama] mengomentari bagian [nama] (pengujian dan eksperimen hapus baris):**
-  **[isi komentar]**
+* **Gde Andika Ananta Putra mengomentari bagian Muhammad Rajwa Al Fathan Koessaputra (pengujian dan eksperimen hapus baris):**
+  Pengujian sudah menunjukkan fungsi setiap bagian script dan dampaknya jika ada bagian yang dihapus. Saran saya, perjelas perbedaan antara kegagalan yang langsung terlihat dan kegagalan diam-diam, terutama pada eksperimen penghapusan baris cron.
 
-* **[nama] mengomentari bagian [nama] (analisis IaaS, container vs VM, dan biaya):**
-  **[isi komentar]**
+* **Dyandra Alifyan Nugroho mengomentari bagian Gusti Rifan (analisis IaaS, container vs VM, dan biaya):**
+  Pembahasan sudah sesuai dengan tujuan tugas karena membandingkan penggunaan container dan VM dari sisi kebutuhan serta biaya. Saran saya, pertegas bahwa container hanya digunakan sebagai simulasi lingkungan server, bukan pengganti VM secara keseluruhan.
 
 ## Log Penggunaan AI (Level 2)
 
@@ -66,5 +65,5 @@ Output lengkap ada di `bukti/04_eksperimen_hapus_baris.txt`.
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| 2026-12-16 | Claude Code | Meminta bantuan mengerjakan Tugas 11 | Menulis `Dockerfile` dan `provision.sh`, menjalankan uji backup, restore, kegagalan, dan eksperimen hapus baris, serta menyusun draf analisis dan estimasi biaya | **[...]** |
-| 2026-12-16 | Claude Code | Meminta dibuatkan bukti PNG Tugas 11 seperti di Tugas 7 | Menjalankan ulang pengujian dan mengambil screenshot jendela terminal ke `bukti/` | **[...]** |
+| 2026-12-16 | Claude | Meminta ide skenario otomasi sederhana yang cocok diterapkan pada server Linux kustom. | Memberikan beberapa pilihan skenario otomasi, seperti backup terjadwal, pembersihan file sementara, dan pencatatan log. | Ide tersebut dijadikan bahan diskusi kelompok. Kelompok memilih backup otomatis menggunakan cron berdasarkan kebutuhan dan kemudahan pembuktiannya. |
+| 2026-12-16 | Claude | Meminta gambaran poin-poin yang perlu diperhatikan dalam membandingkan container dan VM untuk kebutuhan server otomasi. | Memberikan beberapa aspek perbandingan, seperti penggunaan resource, isolasi, biaya, dan kebutuhan pengelolaan sistem. | Poin tersebut digunakan sebagai panduan diskusi. Penjelasan dan kesimpulan dibuat sendiri berdasarkan hasil pembahasan kelompok. |

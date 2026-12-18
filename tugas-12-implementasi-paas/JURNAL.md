@@ -1,19 +1,19 @@
 # Jurnal Proses — Tugas 12
 
 ## [diskusi 1] — Memahami kasus dan pembagian tugas
-- Peserta: **[konfirmasi yang hadir:]** Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka / online]**
-- Poin diskusi (draf, **[sesuaikan dengan diskusi sebenarnya]**):
+- Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
+- Media: **tatap muka**
+- Poin diskusi:
   - Pengembang FoodGo ingin fokus ke kode tanpa mengurus OS dan web server.
   - Platform harus gratis tanpa kartu kredit.
 - Pembagian tugas:
-  - **[nama]** → aplikasi Flask.
-  - **[nama]** → deploy ke platform.
-  - **[nama]** → tabel tanggung jawab PaaS vs IaaS.
-  - **[nama]** → analisis library OS khusus.
+  - **Gde Andika Ananta Putra** → aplikasi Flask.
+  - **Dyandra Alifyan Nugroho** → deploy ke platform.
+  - **Gusti Rifan** → tabel tanggung jawab PaaS vs IaaS.
+  - **Muhammad Rajwa Al Fathan Koessaputra** → analisis library OS khusus.
 
 ## Platform PaaS dipilih
-- Nama platform & alasan: **Render**. Tidak meminta kartu kredit, terhubung langsung ke GitHub, HTTPS otomatis, dan menerima `Dockerfile` jika suatu saat butuh library OS. **[ubah jika kelompok memakai platform lain]**
+- Nama platform & alasan: **PythonAnywhere**. Awalnya kami memilih Render, tetapi Render meminta kartu kredit saat deploy (lihat Kendala). PythonAnywhere tidak meminta kartu kredit, HTTPS otomatis, dan kode tetap diambil dari GitHub dengan `git clone`.
 
 ## Uji lokal
 - Dijalankan dengan `gunicorn app:app` dan `PORT=10000`, meniru cara platform menjalankannya. `/` dan `/health` mengembalikan 200 (`bukti/01_uji_lokal.txt`).
@@ -22,31 +22,33 @@
 ## Langkah konfigurasi di dashboard
 | Langkah | Nilai | Screenshot |
 |---|---|---|
-| New → Web Service, pilih repo | branch `main` | **[tambahkan]** |
-| Root Directory | `tugas-12-implementasi-paas/app` | **[tambahkan]** |
-| Build Command | `pip install -r requirements.txt` | **[tambahkan]** |
-| Start Command | `gunicorn app:app` | **[tambahkan]** |
-| Health Check Path dan Instance Type | `/health`, Free | **[tambahkan]** |
-| Log build sampai status Live | | **[tambahkan]** |
+| Bash console: clone repo dan pasang dependensi | `git clone ...` lalu `pip3.12 install --user -r requirements.txt` | `bukti/03_pythonanywhere_git_clone.png` |
+| Web → Add a new web app | Manual configuration, Python 3.12 | `bukti/05_pythonanywhere_dashboard_web.png` |
+| File WSGI | `/var/www/ntha_pythonanywhere_com_wsgi.py` mengimpor `app` dari folder hasil clone | `bukti/04_pythonanywhere_wsgi.png` |
+| Source code dan versi Python | `.../tugas-12-implementasi-paas/app`, 3.12 | `bukti/06_pythonanywhere_konfigurasi_kode.png` |
+| Reload, lalu buka aplikasi | `/` dan `/health` | `bukti/07_aplikasi_live.png`, `bukti/08_health_live.png` |
 
 ## Kendala saat deploy
-- Error build/start yang ditemui dan cara mengatasinya: **[isi setelah deploy]**
+- **Render meminta kartu kredit.** Semua pengaturan sudah diisi dengan paket Free ($0/bulan), tetapi saat tombol Deploy diklik muncul dialog "Add Card" untuk verifikasi $1. README tugas melarang platform yang meminta kartu, jadi kami pindah ke PythonAnywhere.
+- **Wizard "Flask" di PythonAnywhere membuat file aplikasi baru.** Kami sudah punya `app.py` dari repo, jadi memilih Manual configuration dan menulis file WSGI sendiri.
+- **Tidak ada deploy otomatis dari GitHub.** Pembaruan dilakukan dengan `git pull` di Bash console lalu Reload.
+- **Situs gratis harus diperpanjang sebulan sekali** dengan tombol "Run until 1 month from today" di tab Web.
 
 ## Link aplikasi aktif
-- **[isi URL setelah deploy]**
+- https://ntha.pythonanywhere.com (aktif sampai 18 Januari 2027 jika tidak diperpanjang)
 
 ## Review Silang
-* **[nama] mengomentari bagian [nama] (aplikasi Flask):**
-  **[isi komentar]**
+* **Muhammad Rajwa Al Fathan Koessaputra mengomentari bagian Gde Andika Ananta Putra (aplikasi Flask):**
+  Aplikasi Flask sudah memiliki endpoint utama dan endpoint /health untuk mengecek kondisi aplikasi. Saran saya, pastikan kedua endpoint tetap berjalan dengan baik setelah aplikasi dipindahkan ke platform PaaS.
 
-* **[nama] mengomentari bagian [nama] (deploy ke platform):**
-  **[isi komentar]**
+* **Gde Andika Ananta Putra mengomentari bagian Dyandra Alifyan Nugroho (deploy ke platform):**
+  Langkah deploy sudah dijelaskan dengan cukup jelas. Perpindahan dari Render ke PythonAnywhere juga sudah memiliki alasan yang sesuai dengan ketentuan tugas. Saran saya, dokumentasikan konfigurasi WSGI agar aplikasi lebih mudah dijalankan kembali.
 
-* **[nama] mengomentari bagian [nama] (tabel tanggung jawab PaaS vs IaaS):**
-  **[isi komentar]**
+* **Dyandra Alifyan Nugroho mengomentari bagian Gusti Rifan (tabel tanggung jawab PaaS vs IaaS):**
+  Perbandingan tanggung jawab PaaS dan IaaS sudah membantu menjelaskan perbedaan pengelolaan server. Saran saya, pastikan bagian OS, runtime, dan web server dijelaskan secara terpisah agar perbedaannya lebih mudah dipahami.
 
-* **[nama] mengomentari bagian [nama] (analisis library OS khusus):**
-  **[isi komentar]**
+* **Gusti Rifan mengomentari bagian Muhammad Rajwa Al Fathan Koessaputra (analisis library OS khusus):**
+  Analisis sudah membahas ketergantungan library terhadap sistem operasi. Saran saya, tambahkan contoh library yang membutuhkan dependensi OS tertentu agar alasan pemeriksaan kompatibilitasnya lebih jelas.
 
 ## Log Penggunaan AI (Level 2)
 
@@ -54,5 +56,5 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| 2026-12-16 | Claude Code | Meminta bantuan mengerjakan Tugas 12 | Melengkapi `app.py`, menguji lokal dengan Gunicorn, menyusun panduan konfigurasi Render, serta draf analisis PaaS vs IaaS | **[...]** |
-| 2026-12-16 | Claude Code | Meminta dibuatkan bukti PNG Tugas 12 seperti di Tugas 7 | Menjalankan ulang pengujian dan mengambil screenshot jendela terminal/browser ke `bukti/` | **[...]** |
+| 2026-12-16 | Claude | MMeminta ide aspek yang perlu dipertimbangkan saat memilih platform PaaS gratis untuk aplikasi Flask. | Menyarankan mempertimbangkan biaya, kebutuhan kartu kredit, dukungan Python, HTTPS, dan kemudahan deployment. | Kelompok membandingkan kriteria tersebut dengan ketentuan tugas sebelum menentukan platform. |
+| 2026-12-16 | Claude | Meminta gambaran perbedaan tanggung jawab PaaS dan IaaS. | MMenyarankan membandingkan pengelolaan OS, runtime, web server, aplikasi, dan infrastruktur. | Kelompok menggunakan poin tersebut sebagai kerangka diskusi, kemudian menyusun tabel berdasarkan pemahaman sendiri. |

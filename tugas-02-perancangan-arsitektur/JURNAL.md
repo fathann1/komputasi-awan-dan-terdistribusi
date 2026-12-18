@@ -2,7 +2,7 @@
 
 ## [tanggal 31 oktober 2026 diskusi 1] — Pemilihan gaya arsitektur dan pembagian tugas
 - Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka]**
+- Media: tatap muka
 - Poin diskusi:
   - Membaca ulang studi kasus: masalah utama FoodGo adalah semua modul (pesanan, pembayaran, notifikasi kurir, katalog resto) berjalan dalam satu aplikasi monolitik, sehingga satu deploy membuat semua modul ikut restart.
   - Menghubungkan dengan hasil Tugas 1: pitfall *The Network Is Reliable*, *Latency Is Zero*, dan *Single Point of Failure* harus punya tempat penyelesaian yang jelas di arsitektur baru.
@@ -24,7 +24,7 @@
 
 ## [tanggal 31 oktober 2026 diskusi 2] — Penyusunan diagram dan skenario
 - Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka]**
+- Media: tatap muka
 - Poin diskusi:
   - Menetapkan komponen: API Gateway, Service Katalog Resto, Service Pesanan, Service Pembayaran, Service Kurir/Notifikasi, dan Message Broker. Disepakati setiap service punya database sendiri agar perubahan skema atau gangguan satu database tidak merusak service lain.
   - Menetapkan tiga event utama: `PesananDibayar`, `PesananSiap`, dan `KurirDitugaskan`, beserta publisher dan subscriber masing-masing.
@@ -34,11 +34,11 @@
 ## Revisi Diagram (versi 1 → versi 2)
 | Versi | Perubahan | Alasan |
 |---|---|---|
-| v1 → v2 | **[tidak ada** | **[karena sudah lengkap dan bagus]** |
+| v1 → v2 | **tidak ada** | **karena sudah lengkap dan bagus** |
 
 ## [tanggal 31 oktober 2026 diskusi 3] — Analisis dan review silang
 - Peserta: Gusti Rifan, Gde Andika Ananta Putra, Dyandra Alifyan Nugroho, Muhammad Rajwa Al Fathan Koessaputra.
-- Media: **[tatap muka]**
+- Media: tatap muka
 - Poin diskusi:
   - Mengecek bahwa solusi Tugas 1 punya tempat di arsitektur: timeout dan circuit breaker di API Gateway dan panggilan Pesanan → Pembayaran; retry dengan backoff dan *idempotency key* di Service Pembayaran.
   - Mengakui bahwa arsitektur baru membawa masalah baru: message broker dan API Gateway bisa menjadi *single point of failure* baru, event bisa terkirim dua kali (*at-least-once*), dan data menjadi *eventually consistent*. Masing-masing diberi cara mengurangi di tabel trade-off.

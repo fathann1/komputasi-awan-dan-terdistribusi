@@ -92,11 +92,36 @@ Dua hal yang kami pelajari:
 
 Seandainya kunci itu asli, urutan tindakannya: (1) **cabut kunci di penyedia** saat itu juga, (2) periksa log pemakaian, (3) buat kunci baru dan simpan di secret manager, (4) baru bersihkan riwayat Git. Membersihkan riwayat lebih dulu tidak menolong, karena bot sudah menyalin kunci dalam hitungan menit dan fork tetap menyimpannya.
 
+**Perintah yang dipakai:**
+```bash
+# dari root repo
+gitleaks detect --source . --verbose --redact \
+  --report-path tugas-14-keamanan-cloud/bukti/gitleaks-report.json
+```
+- `detect` memindai seluruh riwayat commit, bukan hanya file saat ini.
+- `--redact` menyamarkan nilai rahasia di output dan laporan.
+- `--report-path` menyimpan laporan JSON untuk dilampirkan sebagai bukti.
+
+Kode keluar `1` berarti ada temuan, `0` berarti bersih. Karena temuan kami disengaja, kode keluar `1` di sini wajar.
+
 ### Bagian 2. GitHub Secrets
 Workflow ada di [`tugas-14-ci-example.yml`](../.github/workflows/tugas-14-ci-example.yml). Secret dipakai untuk menandatangani request dengan HMAC, seperti yang dilakukan banyak API pembayaran. Workflow gagal dengan pesan jelas jika secret belum dibuat, dan tokennya dibatasi `contents: read`.
 
-- **Link run Actions:** **[isi setelah workflow dijalankan]**
-- **Screenshot halaman Secrets dan log run (nilai tampil `***`):** **[tambahkan ke `bukti/`]**
+**Alur workflow** (`.github/workflows/tugas-14-ci-example.yml`):
+
+| Bagian | Fungsi |
+|---|---|
+| `on` dengan `paths:` | Hanya terpicu saat folder `tugas-14-keamanan-cloud/` berubah, plus `workflow_dispatch` untuk trigger manual |
+| `permissions: contents: read` | Token workflow hanya boleh membaca kode (least privilege) |
+| `env: DUMMY_API_KEY: ${{ secrets.DUMMY_API_KEY }}` | Secret masuk sebagai environment variable, tidak ditulis di kode |
+| Langkah pengecekan | Gagal dengan pesan jelas jika secret belum dibuat |
+| Langkah HMAC | Memakai secret untuk menandatangani request tanpa mencetaknya |
+| Langkah "Bukti masking otomatis" | Sengaja mencetak secret dummy, log menampilkan `***` |
+
+**Cara menjalankan:** buka tab Actions, pilih workflow, klik *Run workflow*, atau push perubahan ke folder `tugas-14-keamanan-cloud/`. Buka log langkah masking dan pastikan nilai tampil `***`.
+
+- **Link run Actions:** 
+- **Screenshot halaman Secrets dan log run (nilai tampil `***`):** 
 
 **Mengapa GitHub bisa menyembunyikan nilai secret?** Runner mengetahui nilai semua secret yang dipakai job. Sebelum log dikirim, setiap teks yang **sama persis** dengan nilai itu diganti `***`. Langkah "Bukti masking otomatis" sengaja mencetak secret untuk menunjukkan hal ini, dan hanya dilakukan karena nilainya dummy.
 
@@ -138,3 +163,6 @@ Setiap kredensial hanya diberi izin yang benar-benar dibutuhkan. Ukurannya seder
 | Workflow CI di repo ini | `contents: read` | Kode terbaca (repo memang publik) | Kode dapat disisipi lalu ter-deploy |
 
 Least privilege tidak mencegah kebocoran, tetapi membatasi **dampaknya**. Praktik pendukungnya: satu kunci per aplikasi supaya dapat dicabut tanpa mematikan yang lain, akun root tidak memiliki access key, dan kredensial sementara (IAM Role) menggantikan kunci permanen jika memungkinkan.
+
+### Kesimpulan
+Insiden kebocoran access key hampir selalu berasal dari cara kunci disimpan, bukan dari kelemahan penyedia cloud. Pencegahannya berlapis: kunci tidak ditaruh di kode (`.env` di-ignore dan secret disimpan di GitHub Secrets), scan otomatis seperti Gitleaks sebagai jaring pengaman, masking log sebagai lapisan terakhir, dan least privilege agar kebocoran yang tetap terjadi berdampak kecil. Jika kunci asli bocor, urutan tindakannya adalah cabut kunci, periksa log, buat kunci baru, lalu bersihkan riwayat Git.

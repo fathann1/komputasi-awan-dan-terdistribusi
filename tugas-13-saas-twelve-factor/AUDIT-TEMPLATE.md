@@ -8,7 +8,7 @@ Bukti eksekusi sebelum dan sesudah perbaikan ada di `bukti/01_sebelum_dan_sesuda
 
 **Temuan:** Kode sudah dilacak di Git dalam satu repo, jadi syarat dasarnya terpenuhi. Masalahnya adalah kode ini **tidak bisa di-deploy ke lebih dari satu lingkungan tanpa diedit**. Alamat database dan path log (baris 15 dan 18) hanya benar untuk satu lingkungan. Untuk staging, developer harus mengubah kode, dan akhirnya muncul salinan seperti "versi laptop" dan "versi server" yang isinya berbeda. Ini melanggar prinsip *satu codebase, banyak deploy*.
 
-Catatan untuk repo kami sendiri: satu repo berisi 15 tugas, yang secara ketat berarti 15 aplikasi dalam satu codebase. Untuk tugas kuliah ini wajar, tetapi pada produk SaaS setiap aplikasi sebaiknya punya repo sendiri, atau setidaknya batas build dan deploy yang jelas.
+Catatan untuk repo kami sendiri: satu repo berisi 15 tugas, yang secara ketat berarti 15 aplikasi dalam satu codebase. Tetapi pada produk SaaS setiap aplikasi sebaiknya punya repo sendiri, atau setidaknya batas build dan deploy yang jelas.
 
 **Perbaikan:** `fixed_app.py` tidak memuat nilai yang khusus untuk satu lingkungan. File yang sama berjalan di laptop, staging, dan produksi, hanya environment variable-nya yang berbeda. Ini dibuktikan pada uji 4 dan 5: kode sama, `PAYMENT_API_URL` berbeda.
 

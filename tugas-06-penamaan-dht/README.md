@@ -81,6 +81,28 @@ flowchart LR
 ```
 Angka dalam kurung adalah hasil hash. Setiap node bertanggung jawab atas key di interval `(ID predecessor, ID dirinya]`. Contohnya, KURIR-002 (hash 6) lebih kecil dari semua ID node, sehingga ia "memutar" melewati 255 → 0 dan disimpan di node pertama, yaitu Node-A (40).
 
+### Diagram ring setelah join Node-N (114)
+```mermaid
+flowchart LR
+    A["Node-A (40)<br/>KURIR-002 (6)"] --> E["Node-E (65)<br/>KURIR-005 (43)<br/>KURIR-004 (53)<br/>KURIR-001 (65)"]
+    E --> B["Node-B (89)<br/>—"]
+    B --> N["Node-N (114)<br/>KURIR-007 (101)<br/>KURIR-008 (105)<br/>KURIR-003 (107)"]
+    N --> D["Node-D (196)<br/>KURIR-006 (180)"]
+    D --> C["Node-C (209)<br/>—"]
+    C -->|"wrap-around 255 → 0"| A
+```
+
+### Diagram ring setelah Node-E (65) keluar
+```mermaid
+flowchart LR
+    A["Node-A (40)<br/>KURIR-002 (6)"] --> B["Node-B (89)<br/>KURIR-005 (43)<br/>KURIR-004 (53)<br/>KURIR-001 (65)"]
+    B --> N["Node-N (114)<br/>KURIR-007 (101)<br/>KURIR-008 (105)<br/>KURIR-003 (107)"]
+    N --> D["Node-D (196)<br/>KURIR-006 (180)"]
+    D --> C["Node-C (209)<br/>—"]
+    C -->|"wrap-around 255 → 0"| A
+```
+Perbandingan ketiga diagram menunjukkan bahwa hanya node di sekitar titik perubahan yang berganti tanggung jawab. Node-A, Node-C, dan sebagian besar key tidak tersentuh.
+
 ### Penelusuran manual `lookup("KURIR-003")` (ring awal, mulai dari Node-A)
 1. **Hash key:** `SHA-1("KURIR-003") mod 256 = 107`.
 2. **Di Node-A (40):** successor-nya Node-E (65). Apakah 107 ∈ (40, 65]? **Tidak**, jadi Node-A bukan tempat berhenti.
@@ -113,6 +135,11 @@ lookup(KURIR-001) hash=65: Node-A(40) -> Node-B(89)  => disimpan di Node-B(89), 
 ```
 Catatan: dalam simulasi ini Node-E keluar dengan baik-baik (*graceful*), sempat menyerahkan datanya. Jika node mati mendadak, datanya hilang kecuali sudah direplikasi ke beberapa successor, seperti yang dilakukan Chord sungguhan.
 
+### Alur update IP kurir
+Saat kurir berpindah jaringan, aplikasi kurir menghitung `hash(ID Kurir)`, mengirim IP baru ke node mana pun yang dikenalnya, lalu `find_successor` mengarahkan update itu ke node penanggung jawab. Hanya satu node yang menulis data baru. Pelanggan yang mencari kurir memakai jalur lookup yang sama, sehingga selalu mendapat IP terbaru tanpa cache perantara. Pada simulasi, update KURIR-003 ke `172.16.9.88` hanya mengubah Node-D.
+
+Karena IP kurir terus diperbarui oleh kurir sendiri, data yang hilang juga akan pulih sendiri dalam satu siklus update berikutnya. Ini keuntungan khusus kasus IP dinamis dibanding data statis.
+
 ### Kenapa DHT/Chord, bukan tabel pusat atau DNS
 - **Tabel pusat ID → IP (flat naming terpusat):** setiap kurir yang berpindah jaringan harus meng-update satu server, dan setiap pelanggan yang mencari kurir juga bertanya ke server yang sama. Server itu menjadi bottleneck dan *single point of failure*: jika mati, tidak ada satu kurir pun yang bisa ditemukan. Di Chord, data tersebar. Pada simulasi, 8 kurir tersebar ke 4 node, dan jika satu node keluar, hanya kurir di node itu yang dialihkan ke successor-nya, sementara yang lain tidak terganggu.
 - **DNS konvensional:** DNS dirancang untuk nama yang jarang berubah dan memakai cache dengan TTL. IP kurir berubah setiap kali kurir pindah jaringan, sehingga cache DNS di berbagai resolver akan menyimpan IP lama sampai TTL habis, dan pelanggan diarahkan ke alamat yang salah. Jika TTL dibuat sangat kecil, beban justru kembali ke server otoritatif. Di Chord, update IP cukup dikirim ke **satu** node penanggung jawab (pada simulasi, update KURIR-003 ke `172.16.9.88` hanya mengubah Node-D), dan lookup berikutnya langsung mendapat IP terbaru tanpa masalah cache.
@@ -120,6 +147,26 @@ Catatan: dalam simulasi ini Node-E keluar dengan baik-baik (*graceful*), sempat 
 - **Harga yang dibayar:** lookup butuh beberapa lompatan antar node (O(log N)), bukan satu kali tanya. Ruang ID 8 bit juga bisa membuat dua nama bertabrakan hash. Di produksi dipakai m = 160 bit (SHA-1 penuh).
 
 ### Cara menjalankan
+
+**Prasyarat**
+- Python 3.8 atau lebih baru (`python3 --version`).
+- Tidak perlu `pip install` apa pun, simulasi hanya memakai library bawaan (`hashlib`).
+- Jalankan dari **root folder** `tugas-06-penamaan-dht/`.
+
+**Langkah**
 ```bash
+cd tugas-06-penamaan-dht
+
+# Linux/macOS
+python3 src/chord_simulation.py
+
+# Windows (jika python3 tidak dikenali)
 python src/chord_simulation.py
+
+# Simpan output sebagai bukti, tetap tampil di terminal
+mkdir -p bukti
+python3 src/chord_simulation.py | tee bukti/output_simulasi.txt
 ```
+
+### Kesimpulan
+Chord DHT memetakan ID Kurir yang tetap ke IP yang selalu berubah tanpa server pusat. Consistent hashing membuat join dan leave hanya memindahkan sebagian kecil key, finger table membuat lookup cukup O(log N) lompatan, dan update IP hanya menyentuh satu node. Dibanding tabel pusat, DHT tidak punya titik gagal tunggal. Dibanding DNS, DHT tidak terkena masalah cache IP lama. Batasannya adalah lookup butuh beberapa lompatan, dan node yang mati mendadak memerlukan replikasi, yang tidak diimplementasikan di simulasi ini.

@@ -120,6 +120,18 @@ Distribusinya berbeda, tetapi **kernelnya sama persis**: kernel WSL2 milik Docke
 - OS berbeda dari kernel host, mis. Windows Server di host Linux;
 - pengalaman IaaS yang lengkap: security group, IP publik, kunci SSH, snapshot disk, dan instance yang benar-benar ditagih per jam.
 
+**Simulasi vs IaaS asli:**
+
+| Aspek | Simulasi Docker (tugas ini) | IaaS asli (EC2) |
+|---|---|---|
+| Kernel | Dipakai bersama host (WSL2) | Milik instance sendiri |
+| Boot dan init | Tanpa boot OS, script jadi proses utama | Boot penuh, systemd menyalakan cron |
+| Akses | `docker exec` | SSH dengan key pair |
+| Jaringan | Bridge Docker, tanpa IP publik | VPC, security group, IP publik opsional |
+| Penyimpanan | Hilang saat container dihapus (kecuali volume) | Disk EBS tetap ada, bisa di-snapshot |
+| Biaya | Nol | Ditagih per jam instance, disk, dan IPv4 |
+| Cara memulai otomasi | `ENTRYPOINT` | data kita |
+
 **Keterbatasan backup kami:** hasil backup berada di disk yang sama dengan data asli. Kalau "VM" hilang, keduanya ikut hilang. Di produksi, arsip harus dikirim ke tempat lain, mis. object storage seperti S3.
 
 ### 3. Estimasi biaya di AWS EC2
@@ -136,3 +148,6 @@ Angka ini perkiraan; region Jakarta biasanya lebih mahal dan tarif perlu dicek u
 - Free tier lama (750 jam/bulan selama 12 bulan) hanya untuk akun yang dibuat **sebelum 15 Juli 2025**. Akun baru mendapat kredit $100, ditambah hingga $100 dari aktivitas awal, dan paket gratisnya berakhir setelah 6 bulan atau saat kredit habis.
 - IPv4 publik dapat dihilangkan karena script ini tidak menerima koneksi dari luar, sehingga biayanya turun menjadi sekitar $9.
 - Untuk tugas yang hanya berjalan beberapa detik per hari, VM yang menyala 24 jam sebenarnya boros. Fungsi serverless terjadwal (mis. EventBridge + Lambda) bisa lebih murah, dengan syarat tidak butuh akses OS.
+
+### Kesimpulan
+Container berbasis Ubuntu 22.04 dengan `provision.sh` berhasil mensimulasikan "VM" yang otomasinya aktif sendiri saat menyala: backup terjadwal, rotasi 3 file, verifikasi arsip, dan pencatatan kegagalan. Skenario ini IaaS karena OS, tool, dan script sepenuhnya tanggung jawab kami. Simulasi Docker cukup untuk belajar otomasi, tetapi tidak merepresentasikan kernel terpisah, boot OS, jaringan, dan penagihan IaaS asli. Jika dipindah ke EC2, biayanya sekitar $9 sampai $13 per bulan dan backup harus dikirim keluar dari instance agar tahan terhadap hilangnya VM.

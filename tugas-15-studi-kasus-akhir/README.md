@@ -113,6 +113,7 @@ flowchart LR
 
 Setiap data disimpan sebagai satu object, misalnya `sensor-udara-01/20261216-230812-929358.json`. Nama sensor menjadi awalan supaya data satu sensor mudah diambil.
 
+
 ### 2. Konsep terdistribusi: Message Queue (Tugas 4)
 **Mengapa message queue?** Sensor di lapangan tidak bisa menunggu. Kalau sensor menulis langsung ke storage, setiap kali storage mati data pada saat itu hilang. Dengan antrean, sensor cukup memastikan broker menerima pesan. Alternatif lain menjawab masalah berbeda: Bully memilih koordinator dan DHT membagi sensor ke gateway. Keduanya berguna saat gateway sudah banyak, sedangkan prototipe ini baru punya satu jalur.
 
